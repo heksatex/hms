@@ -1936,8 +1936,8 @@
           move_id_fg: move_id_fg,
           qty: $('#qty_prod').val(),
           origin: $('#origin').val(),
-          qty1_std: $('#qty1_std').val(),
-          qty2_std: $('#qty2_std').val(),
+          qty1_std: unformatNumber($('#qty1_std').val()),
+          qty2_std: unformatNumber($('#qty2_std').val()),
           lot_prefix: $('#lot_prefix').val(),
           lot_prefix_waste: $('#lot_prefix_waste').val()
       }).done(function(html) {
@@ -1989,8 +1989,8 @@
           move_id_fg  : move_id_fg, 
           qty         : $('#qty_prod').val(),  
           origin      : $('#origin').val(),
-          qty1_std    : $('#qty1_std').val(),
-          qty2_std    : $('#qty2_std').val(),
+          qty1_std    : unformatNumber($('#qty1_std').val()),
+          qty2_std    : unformatNumber($('#qty2_std').val()),
           lot_prefix  : $('#lot_prefix').val(),
           
         }   
