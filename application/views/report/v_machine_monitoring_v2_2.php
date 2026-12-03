@@ -161,7 +161,7 @@
             }
 
             .table-master tbody tr {
-                /*height: 95px;*/
+                /*height: 200px;*/
                 transition: background-color 0.3s ease;
             }
 
@@ -477,7 +477,7 @@
                 transition: 0.3s;
                 width: 9%;
                 float: left;
-                height: 16em;
+                height: 12em;
                 margin: 5px 5px 5px 5px;
             }
 
@@ -489,6 +489,18 @@
                 padding: 8px 8px;
                 width: 100%;
                 text-align: center;
+            }
+            .ul-stt-list{
+                list-style: none;
+                padding: 0;
+                padding-left: 2px;
+                height: 50vh;
+            }
+            .item-grids {
+                display: grid;
+                grid-template-columns: 20% 80%;
+                align-items: center;
+                /*gap: 1rem;*/
             }
             @media screen and (max-width:1200px) {
                 .card {
@@ -589,238 +601,312 @@
                 animation: scrollVertical 20s linear infinite;
             }
 
+
+            .tr-show {
+                /*                display: block;
+                                opacity: 1;*/
+                 animation: rowFadeIn 0.35s ease-out forwards;
+                transition: opacity 0.3s ease, display 0.3s allow-discrete;
+            }
+
+            .tr-show.is-hidden {
+                display: none;
+                opacity: 0;
+            }
+
+            @starting-style {
+                .tr-show {
+                    opacity: 0;
+                }
+            }
+
+            @keyframes rowFadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
         </style>
+        <?php
+        if ($show == "tv") {
+            ?>
+            <link rel="stylesheet" type="text/css" href="<?= base_url('dist/css/ma_monitor_tv.css'); ?>" />
+            <?php
+        }
+        ?>
         <link rel="shortcut icon"  href="<?php echo base_url('dist/img/favicon_heksa.ico') ?>">
     </head>
     <body>
-        <div class="live-bar d-flex justify-content-between align-items-center">
-            <div class="brand"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
-            <div class="timestamp" id="realtime-clock">LOADING...</div>
-        </div>
-        <div class="swiper mySwiper">
-            <div class="swiper-wrapper">
-                <?php if (strtolower($dept) === "wrd") { ?>
-                    <div class="swiper-slide" data-swiper-autoplay="300000">
-                        <!-- FIXED HEADER -->
-                        <div class="fixed-top-wrapper">
+        <div class="page-wrapper">
+            <div class="live-bar d-flex justify-content-between align-items-center">
+                <div class="brand"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
+                <div class="timestamp" id="realtime-clock">LOADING...</div>
+            </div>
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    <?php if (strtolower($dept) === "wrd") { ?>
+                        <div class="swiper-slide" data-swiper-autoplay="300000">
+                            <!-- FIXED HEADER -->
+                            <div class="fixed-top-wrapper">
 
-                            <div class="row align-items-center">
-                                <div class="col-md-6 border-end border-light">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 border-end border-light">
 
-                                    <h4 class="dashboard-title m-0">
-                                        <a href="#"onclick="history.back(); return false;">
-                                            <i class="fa-solid fa-arrow-left me-2"></i>
-                                        </a>
-                                        COUNTDOWN TIMER - WARPING DASAR</h4>
-                                </div>
-                                <div class="col-md-6 border-end border-light">
-                                    <div class="main-header d-flex align-items-center justify-content-between">
-                                        <div class="counter-pill" style="color: #e11d48 ;border-color: #e11d48 ">
-                                            <div class="c-num stt-habis">0</div><div class="c-lab">Beam Habis</div>
-                                        </div>
-                                        <div class="counter-pill" style="color: #e11d48 ;border-color: #e11d48 ">
-                                            <div class="c-num stt-warning">0</div><div class="c-lab">Warning</div>
-                                        </div>
-                                        <div class="counter-pill" style="color: #b45309;border-color: #b45309">
-                                            <div class="c-num stt-siaga">0</div><div class="c-lab">Siaga</div>
-                                        </div>
-                                        <div class="counter-pill" style="color: #047857;border-color: #047857">
-                                            <div class="c-num stt-aman">0</div><div class="c-lab">Aman</div>
-                                        </div>
-                                        <div class="counter-pill" style="color: #000000;border-color: #000000">
-                                            <div class="c-num stt-total">0</div><div class="c-lab">Total</div>
-                                        </div>
+                                        <h4 class="dashboard-title m-0">
+                                            <a href="#"onclick="history.back(); return false;">
+                                                <i class="fa-solid fa-arrow-left me-2"></i>
+                                            </a>
+                                            COUNTDOWN TIMER - WARPING DASAR</h4>
                                     </div>
-                                </div>
-                            </div>
-
-                            <!-- TABEL HEADER -->
-                            <div class="fixed-table-header">
-                                <table class="table-master">
-                                    <thead>
-                                        <tr>
-                                            <th class="col-prio">PRIO</th>
-                                            <th class="col-countdown">Sisa Waktu (Countdown)</th>
-                                            <th class="col-mesin">Mesin Hilir</th>
-                                            <th class="col-mo">MO Hilir</th>
-                                            <th class="text-start col-artikel">Spesifikasi BD</th>
-                                            <th class="col-target">Reff</th>
-                                            <th class="col-urgensi">Urgensi</th>
-                                        </tr>
-                                    </thead>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- DATA DISPLAY CONTAINER -->
-                        <div class="scrollable-data-container" id="scrollContainer">
-                            <div class="table-card-body">
-                                <table class="table-master">
-                                    <tbody id="timer-table-body">
-                                        <!-- Data dimasukkan via JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                <?php } ?>
-                <div class="swiper-slide" data-swiper-autoplay="300000">
-                    <div class="container-fluid">
-                        <div class="summary-wrapper">
-                            <div class="row align-items-center">
-                                <div class="col-md-6 border-end border-light">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-4 text-center">
-                                            <div class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 0.55rem;">Today's Utilization</div>
-                                            <div class="oee-value persen-today">0%</div>
-                                        </div>
-                                        <div class="col-md-8">
-                                            <div class="row g-2">
-                                                <?php
-                                                $state = [];
-                                                foreach ($status as $key => $value) {
-                                                    $state[$key] = 0;
-                                                    $total = 0;
-                                                    foreach ($mesin as $k => $val) {
-                                                        $durasis = $durasi["d{$val->devid}"];
-
-                                                        if ($durasis->state == $key)
-                                                            $total += 1;
-                                                    }
-                                                    ?>
-                                                    <div class="col-4">
-                                                        <div class="counter-pill" style="color: <?= $value['warna'] ?>;border-color: <?= $value['warna'] ?>">
-                                                            <div class="c-num stt-<?= $key ?>"><?= $total ?></div><div class="c-lab"><?= $value["stt"] ?></div>
-
-                                                        </div>
-                                                    </div>
-                                                    <?php
-                                                }
-                                                $state = json_encode($state);
-                                                ?>
+                                    <div class="col-md-6 border-end border-light">
+                                        <div class="main-header d-flex align-items-center justify-content-between">
+                                            <div class="counter-pill" style="color: #e11d48 ;border-color: #e11d48 ">
+                                                <div class="c-num stt-habis">0</div><div class="c-lab">Beam Habis</div>
+                                            </div>
+                                            <div class="counter-pill" style="color: #e11d48 ;border-color: #e11d48 ">
+                                                <div class="c-num stt-warning">0</div><div class="c-lab">Warning</div>
+                                            </div>
+                                            <div class="counter-pill" style="color: #b45309;border-color: #b45309">
+                                                <div class="c-num stt-siaga">0</div><div class="c-lab">Siaga</div>
+                                            </div>
+                                            <div class="counter-pill" style="color: #047857;border-color: #047857">
+                                                <div class="c-num stt-aman">0</div><div class="c-lab">Aman</div>
+                                            </div>
+                                            <div class="counter-pill" style="color: #000000;border-color: #000000">
+                                                <div class="c-num stt-total">0</div><div class="c-lab">Total</div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-6 ps-4">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.6rem;">30-Day Utilization</div>
-                                        <div class="small fw-bold" style="color: var(--accent-blue); font-size: 0.7rem;">MTD AVG: <span class="persen-util">0</span></div>
-                                    </div>
-                                    <div id="trend_chart"></div>
+
+                                <!-- TABEL HEADER -->
+                                <div class="fixed-table-header">
+                                    <table class="table-master">
+                                        <thead>
+                                            <tr>
+                                                <th class="col-prio">PRIO</th>
+                                                <th class="col-countdown">Sisa Waktu (Countdown)</th>
+                                                <th class="col-mesin">Mesin Hilir</th>
+                                                <th class="col-mo">MO Hilir</th>
+                                                <th class="text-start col-artikel">Spesifikasi BD</th>
+                                                <th class="col-target">Reff</th>
+                                                <th class="col-urgensi">Urgensi</th>
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- DATA DISPLAY CONTAINER -->
+                            <div class="scrollable-data-container" id="scrollContainer">
+                                <div class="table-card-body">
+                                    <table class="table-master">
+                                        <tbody id="timer-table-body">
+                                            <!-- Data dimasukkan via JS -->
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
+                    <?php } ?>
+                    <div class="swiper-slide" data-swiper-autoplay="300000">
+                        <div class="container-fluid">
+                            <div class="summary-wrapper div-stt-list">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6 border-end border-light">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-4 text-center">
+                                                <div class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 0.55rem;">Today's Utilization</div>
+                                                <div class="oee-value persen-today">0%</div>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="row g-2">
+                                                    <?php
+                                                    $state = [];
+                                                    foreach ($status as $key => $value) {
+                                                        $state[$key] = 0;
+                                                        $total = 0;
+                                                        foreach ($mesin as $k => $val) {
+                                                            $durasis = $durasi["d{$val->devid}"];
 
-                        <div class="chart-card">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h5 class="text-uppercase m-0" style="font-size: 0.8rem; font-weight:800; color:var(--muted-text)">CAPTURE <span class="capture_date">24 JAM</span>
-                                    <span id="jumlahMesin">&nbsp; (0 Mesin)</span>
-                                </h5>
+                                                            if ($durasis->state == $key)
+                                                                $total += 1;
+                                                        }
+                                                        ?>
+                                                        <div class="col-4">
+                                                            <div class="counter-pill" style="color: <?= $value['warna'] ?>;border-color: <?= $value['warna'] ?>">
+                                                                <div class="c-num stt-<?= $key ?>"><?= $total ?></div><div class="c-lab"><?= $value["stt"] ?></div>
 
-                                <div class="d-flex">
-                                    <?php foreach ($status as $key => $value) {
-                                        ?>
-                                        <div class="legend-pill" style="background:<?= $value['warna'] ?>; color:#ffffff"><?= $value["stt"] ?></div>
-                                    <?php }
+                                                            </div>
+                                                        </div>
+                                                        <?php
+                                                    }
+                                                    $state = json_encode($state);
+                                                    ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 ps-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.6rem;">30-Day Utilization</div>
+                                            <div class="small fw-bold" style="color: var(--accent-blue); font-size: 0.7rem;">MTD AVG: <span class="persen-util">0</span></div>
+                                        </div>
+                                        <div id="trend_chart"></div>
+                                    </div>
+                                </div>
+                                <?php
+                                if (strtolower($dept) === "tri" && $show == "tv") {
                                     ?>
-                                </div>
-                                <div class="zoom-controls ms-3 d-flex">
-                                    <div  class="legend-pill minus-day-timeline" title="Previous"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-circle-fill icon-logo" viewBox="0 0 16 16">
-                                        <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
-                                        </svg>
-                                    </div>
-                                    <div  class="legend-pill reset-day-timeline"  onclick="" title="Now">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-counterclockwise icon-logo" viewBox="0 0 16 16">
-                                        <path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/>
-                                        <path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/>
-                                        </svg>
-                                    </div>
-                                    <div  class="legend-pill add-day-timeline"  title="Next">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle-fill icon-logo" viewBox="0 0 16 16">
-                                        <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5z"/>
-                                        </svg>
+                                    <div class="row align-items-center">
+                                        <div class="col-md-12 border-end border-light">
+                                            <?php
+                                            foreach ($status as $key => $value) {
+                                                ?>
+                                                <div class="card-list <?= $key == 1 ? 'card-list-vis' : '' ?>" style="<?= $key == 2 ? 'width: 35%' : 'width: 15%' ?>">
+                                                    <div class="container" style="height: 50px; background-color: <?= $value['warna'] ?>; color:#ffffff;<?= $key == 2 ? 'font-size: 1rem !important;' : '' ?>">
+                                                        <span class="stt-<?= $key ?>"><?= $total ?></span>&nbsp;&nbsp;<?= $key == 2 ? 'SEGERA TANGANI' : $value["stt"] ?>
+                                                    </div>
+                                                    <ul class="ul-stt-list" id="stt-list-msn-ul-<?= $key ?>" >
+                                                        <?php
+                                                        foreach ($dataListStatus[$key] as $kkk => $v) {
+                                                            ?>
+                                                            <li class="c-lab item-grids <?= $key === 2 ? 'f-dgr-list-fcs':'f-dgr-list' ?>" style="color:#000000;" id="stt-list-msn-<?= $v["esp"] ?>" data-times="<?= $v["min"] ?>" data-stts="<?= $key ?>" data-text='<?= $v["name"] ?>'>
+                                                                <div> <?= "{$v['name']}" ?></div>
+                                                                <div> <?= "({$v["min_text"]})" ?></div>
+
+                                                            </li>
+                                                            <?php
+                                                        }
+                                                        ?>
+                                                    </ul>
+                                                </div>
+                                                <?php
+                                            }
+                                            ?>
+
+                                        </div>
                                     </div>
 
-                                </div>
-                            </div>
-                            <div id="scroll-container">
-                                <div id="timeline_tricot"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="swiper-slide" data-swiper-autoplay="10000">
-                    <div class="col-md-12">
-                        <div id="scroll-containers">
-                            <?php
-                            $exist = [];
-                            $sumRed = 0;
-                            $sumYel = 0;
-                            $sumGr = 0;
-                            foreach ($mesin as $key => $value) {
-                                $durasis = $durasi["d{$value->devid}"];
-                                $drs = $durasiAll["d{$value->devid}"];
-                                $logo = "mark_success";
-                                $ttlDwn = $value->downtime / $value->total;
-                                $ttlUp = $value->uptime / $value->total;
-                                $value->state = $durasis->state;
-                                $border = $status[1]["warna"];
-                                if ($value->state != 1 && $durasis->total_down <= 10) {
-                                    $logo = "mark_danger";
-                                    $border = $status[$value->state]["warna"];
-                                    $sumYel += 1;
-                                } else if ($value->state != 1 && $durasis->total_down >= 11) {
-                                    $logo = "mark_danger";
-                                    $border = $status[$value->state]["warna"];
-                                    $sumRed += 1;
-                                } else {
-                                    $sumGr += 1;
+                                    <?php
                                 }
                                 ?>
-                                <!--<div class="col-lg-2 col-md-4 col-xs-6">-->
-                                <div class="card cardstatus card-<?= "d{$value->devid}" ?>" data-durasi_up="<?= $drs->state == 1 ? $drs->time : 0 ?>" data-durasi_down="<?= $drs->state != 1 ? $drs->time : 0 ?>"
-                                     data-state="<?= $value->state ?>" data-totaldown = "<?= $ttlDwn ?>" data-total="<?= $value->total ?>" data-uptime="<?= $ttlUp ?>" data-downtime="<?= $ttlDwn ?>"
-                                     style="border: 1px solid black;">
-                                    <div class="container container-<?= "d{$value->devid}" ?>" style="height: 20%; background-color: <?= $border ?>; color:#ffffff">
-                                        <b><?= "{$value->nama_mesin}" ?></b>
+                            </div>
+
+                            <div class="chart-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h5 class="text-uppercase m-0" style="font-size: 0.8rem; font-weight:800; color:var(--muted-text)">CAPTURE <span class="capture_date">24 JAM</span>
+                                        <span id="jumlahMesin">&nbsp; (0 Mesin)</span>
+                                    </h5>
+
+                                    <div class="d-flex">
+                                        <?php foreach ($status as $key => $value) {
+                                            ?>
+                                            <div class="legend-pill" style="background:<?= $value['warna'] ?>; color:#ffffff"><?= $value["stt"] ?></div>
+                                        <?php }
+                                        ?>
                                     </div>
-                                    <span style="padding-top: 15px" class="center statuss statuss-<?= "d{$value->devid}" ?>" data-status="<?= $value->state ?>"><?= $durasis->status ?></span>
-                                    <!--<img class="img-<?= "d{$value->devid}" ?> center statuss" data-status="<?= $logo ?>" src="<?= base_url("dist/img/{$logo}.png") ?>" alt="Avatar">-->
-                                    <div class="container" style="word-wrap: break-word;">
-                                        <p title="Downtime Shift Sekarang">Downtime : <span class="down-<?= "d{$value->devid}" ?>"><?= round(($ttlDwn / $value->total) * 100) ?></span> %</p>
-                                        <span class="durasi-text durasi-<?= "d{$value->devid}" ?>"><?= ($value->state == 1) ? "Running : {$drs->time_text}" : "Stop : {$drs->time_text}" ?></span>
+                                    <div class="zoom-controls ms-3 d-flex">
+                                        <div  class="legend-pill minus-day-timeline" title="Previous"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left-circle-fill icon-logo" viewBox="0 0 16 16">
+                                            <path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m3.5 7.5a.5.5 0 0 1 0 1H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5z"/>
+                                            </svg>
+                                        </div>
+                                        <div  class="legend-pill reset-day-timeline"  onclick="" title="Now">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-counterclockwise icon-logo" viewBox="0 0 16 16">
+                                            <path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/>
+                                            <path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/>
+                                            </svg>
+                                        </div>
+                                        <div  class="legend-pill add-day-timeline"  title="Next">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-circle-fill icon-logo" viewBox="0 0 16 16">
+                                            <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0M4.5 7.5a.5.5 0 0 0 0 1h5.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5z"/>
+                                            </svg>
+                                        </div>
+
                                     </div>
                                 </div>
-
-                                <!--</div>-->
-                            <?php }
-                            ?>
+                                <div id="scroll-container">
+                                    <div id="timeline_tricot"></div>
+                                </div>
+                            </div>
                         </div>
+                    </div>
+                    <div class="swiper-slide" data-swiper-autoplay="20000">
+                        <div class="col-md-12">
+                            <div id="scroll-containers">
+                                <?php
+                                $exist = [];
+                                $sumRed = 0;
+                                $sumYel = 0;
+                                $sumGr = 0;
+                                foreach ($mesin as $key => $value) {
+                                    $durasis = $durasi["d{$value->devid}"];
+                                    $drs = $durasiAll["d{$value->devid}"];
+                                    $logo = "mark_success";
+                                    $ttlDwn = $value->downtime / $value->total;
+                                    $ttlUp = $value->uptime / $value->total;
+                                    $value->state = $durasis->state;
+                                    $border = $status[1]["warna"];
+                                    if ($value->state != 1 && $durasis->total_down <= 10) {
+                                        $logo = "mark_danger";
+                                        $border = $status[$value->state]["warna"];
+                                        $sumYel += 1;
+                                    } else if ($value->state != 1 && $durasis->total_down >= 11) {
+                                        $logo = "mark_danger";
+                                        $border = $status[$value->state]["warna"];
+                                        $sumRed += 1;
+                                    } else {
+                                        $sumGr += 1;
+                                    }
+                                    ?>
+                                    <!--<div class="col-lg-2 col-md-4 col-xs-6">-->
+                                    <div class="card cardstatus card-<?= "d{$value->devid}" ?>" data-durasi_up="<?= $drs->state == 1 ? $drs->time : 0 ?>" data-durasi_down="<?= $drs->state != 1 ? $drs->time : 0 ?>"
+                                         data-state="<?= $value->state ?>" data-totaldown = "<?= $ttlDwn ?>" data-total="<?= $value->total ?>" data-uptime="<?= $ttlUp ?>" data-downtime="<?= $ttlDwn ?>"
+                                         style="border: 1px solid black;">
+                                        <div class="container container-<?= "d{$value->devid}" ?>" style="height: 40%; background-color: <?= $border ?>; color:#ffffff">
+                                            <b><?= "{$value->nama_mesin}" ?></b>
+                                        </div>
+                                        <span style="padding-top: 15px" class="hide center statuss statuss-<?= "d{$value->devid}" ?>" data-status="<?= $value->state ?>"><?= $durasis->status ?></span>
+                                        <!--<img class="img-<?= "d{$value->devid}" ?> center statuss" data-status="<?= $logo ?>" src="<?= base_url("dist/img/{$logo}.png") ?>" alt="Avatar">-->
+                                        <div class="container" style="word-wrap: break-word;">
+                                            <p style="display:none;" title="Downtime Shift Sekarang">Downtime : <span class="down-<?= "d{$value->devid}" ?>"><?= round(($ttlDwn / $value->total) * 100) ?></span> %</p>
+                                            <span class="durasi-text durasi-<?= "d{$value->devid}" ?>"><?= ($value->state == 1) ? "{$drs->time_text}" : "{$drs->time_text}" ?></span>
+                                        </div>
+                                    </div>
 
+                                    <!--</div>-->
+                                <?php }
+                                ?>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-button-next"></div>
             </div>
-            <div class="swiper-button-prev"></div>
-            <div class="swiper-button-next"></div>
+            <div class="autoplay-progress">
+                <svg width="100%" height="1px">
+                <line x1="0" y1="0" x2="100%" y2="0" />
+                </svg>
+                <span></span>
+            </div>
         </div>
-        <div class="autoplay-progress">
-            <svg width="100%" height="1px">
-            <line x1="0" y1="0" x2="100%" y2="0" />
-            </svg>
-            <span></span>
-        </div>
-
         <?php $this->load->view("admin/_partials/js.php") ?>
         <script src="<?= base_url('dist/js/bs5/bs5.bundle.min.js') ?>"></script>
         <script type="text/javascript" src="<?= base_url('dist/js/sliders.js') ?>">
-                                            function updateClock() {
-                                                const now = new Date();
-                                                const options = {weekday: 'short', day: 'numeric', month: 'short'};
-                                                document.getElementById('realtime-clock').textContent =
-                                                        `${now.toLocaleDateString('id-ID', options).toUpperCase()} | ${now.toLocaleTimeString('id-ID', {hour12: false})}`;
-                                            }
+//                                                function updateClock() {
+//                                                    const now = new Date();
+//                                                    const options = {weekday: 'short', day: 'numeric', month: 'short'};
+//                                                    document.getElementById('realtime-clock').textContent =
+//                                                            `${now.toLocaleDateString('id-ID', options).toUpperCase()} | ${now.toLocaleTimeString('id-ID', {hour12: false})}`;
+//                                                }
 
         </script>
 
@@ -885,6 +971,9 @@
 
             async function initTableDOM() {
                 const tbody = document.getElementById('timer-table-body');
+                if (!tbody) {
+                    return;
+                }
                 await getDatas().then((res) => {
                     machineData = [];
                     var dt = res.data;
@@ -911,9 +1000,17 @@
                 machineData.sort((a, b) => a.sisa - b.sisa);
 //                console.log(machineData);
                 tbody.innerHTML = '';
+                var iitItem = 0;
+                var showScroll = 1;
                 machineData.forEach((item, index) => {
+                    if (iitItem >= 4) {
+                        iitItem = 0;
+                        showScroll++;
+                        totalBagian.push(showScroll);
+                    }
+                    iitItem++;
                     const trHtml = `
-                        <tr id="row-${item.id}" class="row-aman table-row">
+                        <tr id="row-${item.id}" class="row-aman table-row" data-show="${showScroll}">
                             <td class="mono fs-5 fw-bold text-muted">#${index + 1}</td>
                             <td class="">
                                 <div id="timer-${item.id}" class="timer-box mono">00:00:00</div>
@@ -940,24 +1037,39 @@
                     tbody.innerHTML += trHtml;
                 });
             }
+            var showScroll = 0;
+            var totalBagian = [1];
+            var $nows = moment();
+            var showNow = 1;
+            function next() {
+                showScroll = (showScroll + 1) % totalBagian.length;
+                return totalBagian[showScroll];
+            }
 
             function updateTimerValues() {
-                const currentTime = Date.now();
                 let beamHabis = 0;
                 let criticalCount = 0;
                 let warningCount = 0;
                 let saveCount = 0;
                 let tempr = "";
                 let total = 0;
+
+                var selisih = $nows.diff(moment(), "seconds");
+
+                if (Math.abs(selisih) > 60) {
+                    $nows = moment();
+                    showNow = next();
+                }
                 machineData.forEach((item) => {
                     total += 1;
                     const rowElem = document.getElementById(`row-${item.id}`);
                     const timerElem = document.getElementById(`timer-${item.id}`);
                     const badgeElem = document.getElementById(`badge-${item.id}`);
-
+                    var klas = "tr-show is-hidden";
+                    if (showNow == rowElem.dataset.show)
+                        klas = "tr-show";
                     if (!timerElem)
                         return;
-
                     const totalSeconds = moment(item.targetTime).diff(moment(), "seconds");
 
                     const isNegative = totalSeconds < 0;
@@ -966,32 +1078,31 @@
                     const hours = Math.floor(absoluteSeconds / 3600);
                     const minutes = Math.floor((absoluteSeconds % 3600) / 60);
                     const seconds = absoluteSeconds % 60;
-
                     const sign = isNegative ? "-" : "";
                     const formattedTime = `${sign}${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
                     if (isNegative) {
-                        rowElem.className = 'row-darurat table-row';
+                        rowElem.className = `row-darurat table-row ${klas} show-${ rowElem.dataset.show}`;
                         badgeElem.className = 'urgency-badge badge-darurat';
                         badgeElem.innerText = 'BEAM HABIS';
                         timerElem.className = 'timer-box mono timer-expired';
                         timerElem.innerText = `${formattedTime}`;
                         beamHabis++;
                     } else if (hours < 3) {
-                        rowElem.className = 'row-darurat table-row';
+                        rowElem.className = `row-darurat table-row ${klas} show-${ rowElem.dataset.show}`;
                         badgeElem.className = 'urgency-badge badge-darurat';
                         badgeElem.innerText = 'Warning';
                         timerElem.className = 'timer-box mono timer-expired';
                         timerElem.innerText = `${formattedTime}`;
                         criticalCount++;
                     } else if (hours <= 6) {
-                        rowElem.className = 'row-awas table-row';
+                        rowElem.className = `row-awas table-row ${klas} show-${ rowElem.dataset.show}`;
                         badgeElem.className = 'urgency-badge badge-awas';
                         badgeElem.innerText = 'SEGERA SIAPKAN';
                         timerElem.className = 'timer-box mono timer-siaga';
                         timerElem.innerText = formattedTime;
                         warningCount++;
                     } else {
-                        rowElem.className = 'row-aman table-row';
+                        rowElem.className = `row-aman table-row ${klas} show-${ rowElem.dataset.show}`;
                         badgeElem.className = 'urgency-badge badge-aman';
                         badgeElem.innerText = 'AMAN';
                         timerElem.className = 'timer-box mono';
@@ -1059,7 +1170,8 @@
                     data: {
                         dept: "<?= $dept ?>",
                         custom: custom,
-                        day: daysTimeline
+                        day: daysTimeline,
+                        lokasi: "<?= $lokasi ?>"
                     },
                     url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_items",
                     complete: function (jqXHR, textStatus) {
@@ -1074,7 +1186,8 @@
                     data: {
                         day: daysTimeline,
                         custom: custom,
-                        dept: "<?= $dept ?>"
+                        dept: "<?= $dept ?>",
+                        lokasi: "<?= $lokasi ?>"
                     },
                     url: "<?php echo base_url(); ?>report/machinemonitoringv2/ins_timeline",
 
@@ -1304,11 +1417,11 @@
                     dt.forEach((sd, idx) => {
                         dates.push(moment(sd.tgl).format("DD MMM"));
                         var pr = (sd.running) / (getMinuteDate(sd.tgl, moment().toString()) * sd.count_mesin);
-                        persens += pr;
+                        persens += pr * 100;
                         values.push((pr * 100));
                     });
                 });
-                persens = persens.toFixed(2);
+                persens = (persens/values.length).toFixed(2);
                 $(".persen-util").html(`${persens}%`);
                 const option = {
                     grid: {top: 10, bottom: 20, left: 30, right: 10},
@@ -1388,7 +1501,8 @@
                     type: "post",
                     data: {
                         dept: "<?= $dept ?>",
-                        days: day
+                        days: day,
+                        lokasi: "<?= $lokasi ?>"
                     },
                     url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_grafiks",
                     complete: function (jqXHR, textStatus) {
@@ -1462,6 +1576,25 @@
                     var datas = $(`.card-d${val.devid}`).data();
                     if (datas) {
 //                        updatePersenToday(datas.state);
+                        var sttlistmsn = $(`#stt-list-msn-${val.devid}`);
+                        if (sttlistmsn !== undefined) {
+                            var sttlistmsnsts = sttlistmsn.data("stts");
+                            var sttlistmsntxt = sttlistmsn.data("text");
+                            var sttlistmsntimes = sttlistmsn.data("times");
+                            if (sttlistmsnsts == val.state) {
+                                var jmll = parseInt(sttlistmsntimes) + 1;
+                                sttlistmsn.data("times", jmll);
+                                var mntText = converMinute(jmll);
+                                sttlistmsn.html(`<div>${sttlistmsntxt}</div> <div>(${mntText})</div>`);
+                            } else {
+                                //stt-list-msn-ul-
+                                var newsst = `<li class="c-lab item-grids  ${val.state == '2' ? 'f-dgr-list-fcs':'f-dgr-list'} " style="color:#000000;"
+                             id="stt-list-msn-${val.devid}" data-stts="${val.state}" data-times="1" data-text="${sttlistmsntxt}" ><div>${sttlistmsntxt}</div> <div>(1 Min)</div></li>`;
+                                sttlistmsn.remove();
+                                $(`#stt-list-msn-ul-${val.state}`).append(newsst);
+
+                            }
+                        }
                         if (dataMesin[`${val.devid}`] === undefined) {
                             dataMesin[`${val.devid}`] = {
                                 state: parseInt(datas.state),
@@ -1486,7 +1619,7 @@
                                 dataMesin[`${val.devid}`].uptime = 0;
                                 dataMesin[`${val.devid}`].durasi_up = 0;
                                 var dt = converMinute(dataMesin[`${val.devid}`].durasi_down);
-                                dtt = "Stop : " + dt.join();
+                                dtt = dt.join();
 //                                    border = stt[dataMesin[`${val.devid}`].state]["warna"];
                                 break;
                             default:
@@ -1495,7 +1628,7 @@
                                 dataMesin[`${val.devid}`].downtime = 0;
                                 dataMesin[`${val.devid}`].durasi_down = 0;
                                 var dt = converMinute(dataMesin[`${val.devid}`].durasi_up);
-                                dtt = "Running : " + dt.join();
+                                dtt = dt.join();
                                 break;
                         }
                         $(`.statuss-d${val.devid}`).html(stts[val.state]["stt"]);
@@ -1510,9 +1643,12 @@
                 });
                 updateSummary();
             });
-
+            var refreshPage = 0;
             socket.onmessage = async function (event) {
                 loop += 1;
+                refreshPage += 1;
+                if (refreshPage === 1500)
+                    window.location.reload();
                 var data = JSON.parse(event.data);
                 if (data["version"] != undefined && data["version"] == 2) {
                     updateContents(data["data"]);
@@ -1539,7 +1675,7 @@
                     initTableDOM();
                     updateTimerValues();
                     setTimeout(() => {
-                        startAutoScroll();
+//                        startAutoScroll();
                     }, 5000);
                 }
 
