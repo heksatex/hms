@@ -5,12 +5,11 @@ defined('BASEPATH') OR exit('No Direct Script Acces Allowed');
 class Machinemonitoringv2 extends MY_Controller {
 
     //put your code here
-    
-    protected $heigtContainerTL = [
-        "WRD"=>"40%",
-        "TRI"=>"80%"
-    ];
 
+    protected $heigtContainerTL = [
+        "WRD" => "40%",
+        "TRI" => "80%"
+    ];
     protected $waktuShip1 = "07:00:00";
     protected $waktuShip2 = "15:00:00";
     protected $waktuShip3 = "23:00:00";
@@ -57,7 +56,6 @@ class Machinemonitoringv2 extends MY_Controller {
             'jumlah' => 0
         ]
     ];
-    
     protected $status_tri = [
         '1' => [
             'stt' => 'Running',
@@ -103,7 +101,7 @@ class Machinemonitoringv2 extends MY_Controller {
         $this->status["3"]["warna"] = $this->warnaStatus[2];
         $this->status["4"]["warna"] = $this->warnaStatus[3];
         $this->status["5"]["warna"] = $this->warnaStatus[4];
-        
+
         $this->status_tri["1"]["warna"] = $this->warnaStatus[0];
         $this->status_tri["2"]["warna"] = $this->warnaStatus[1];
         $this->status_tri["3"]["warna"] = $this->warnaStatus[2];
@@ -112,96 +110,8 @@ class Machinemonitoringv2 extends MY_Controller {
         $this->status_tri["6"]["warna"] = $this->warnaStatus[5];
     }
 
-    public function index($dept = "WRD") {
-//        $data["dept_id"] = $depth;
-//        $dept = $_GET["dept"] ?? "";
-//        $dept_nm = $_GET["nm"] ?? "";
-        $data["dept"] = $dept;
-        $data["dept_nm"] = "";
-        $data["class"] = $this->uri->segment(1);
-        $ip = $_SERVER['REMOTE_ADDR']; // Mengambil IP pengunjung
-
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            $data["ip_socket"] = "http://157.20.244.218:8889";
-        } else {
-            $data["ip_socket"] = "ws://10.10.0.17:8889";
-        }
-
-        $model = new $this->m_global;
-        $data["allMesin"] = $model->setTables("mesin")
-                        ->setJoins("departemen", "departemen.kode = dept_id", "left")->setWheres(["mesin.status_aktif" => "t", "devid_esp > " => 0,"dept_id"=>$dept])
-                        ->setSelects(["dept_id", "departemen.nama"])->getData();
-
-        if (date("H:i:s") >= $this->waktuShip1 && date("H:i:s") < $this->waktuShip2) {
-            $mulai = date("Y-m-d {$this->waktuShip1}");
-        } else if (date("H:i:s") >= $this->waktuShip2 && date("H:i:s") < $this->waktuShip3) {
-            $mulai = date("Y-m-d {$this->waktuShip2}");
-        } else {
-            $mulai = date("Y-m-d {$this->waktuShip3}");
-        }
-        $sampai = date("Y-m-d H:i:s");
-        $data["times"] = $sampai;
-        $data["ship"] = $mulai;
-
-        $model->setTables("mesin mst")
-                ->setJoins("log_mesin log", "mst.devid_esp=log.devid")
-                ->setWheres(["timelog >=" => $mulai, "timelog <=" => $sampai])->setWheres(["status_aktif" => "t"])
-                ->setSelects(["nama_mesin,count(state) as total,state,devid,no_mesin,dept_id,mc_id"])
-                ->setSelects(["COUNT(log.state)*SUM(log.state<>1) as downtime"])
-                ->setSelects(["COUNT(log.state)*SUM(log.state=1) as uptime"])
-                ->setGroups(["devid"])->setOrder(["mst.row_order" => "asc", "MAX(timelog)" => "desc"]);
-        $model->setWheres(["dept_id" => $dept]);
-        $data["mesin"] = $model->getData();
-        $data["count_mesin"] = count($data["mesin"]);
-        $mulai = date("Y-m-d H:i:s", strtotime("-3 day", strtotime($sampai)));
-        $model->setTables("mesin mst")
-                ->setJoins("log_mesin log", "mst.devid_esp=log.devid")
-                ->setWheres(["timelog >=" => $mulai, "timelog <=" => $sampai, "status_aktif" => "t", "dept_id" => $dept])
-                ->setSelects(["COUNT(log.state)*SUM(log.state<>1) as downtime"])
-                ->setSelects(["COUNT(log.state)*SUM(log.state=1) as uptime"])
-                ->setSelects(["nama_mesin,count(state) as total,state,devid,no_mesin,dept_id,mc_id,max(timelog) as last_time"])
-                ->setGroups(["devid", "state"])->setOrder(["nama_mesin" => "asc", "MAX(timelog)" => "desc"]);
-        
-        $durasis = $model->getData();
-        $durasi = [];
-        $tempStt = $this->status;
-        if (strtolower($dept) === "tri"){
-        $tempStt = $this->status_tri;
-        }
-        
-        foreach ($durasis as $key => $value) {
-            $nm = "d{$value->devid}";
-            if (isset($durasi[$nm])) {
-                $durasi[$nm]->downtime += $value->downtime;
-                $durasi[$nm]->uptime += $value->uptime;
-                $datetime1 = strtotime($durasi[$nm]->last_time);
-                $datetime2 = strtotime($value->last_time);
-                $difference_in_seconds = abs($datetime2 - $datetime1);
-                $durasi[$nm]->time_running = round($difference_in_seconds / 60);
-                if ($durasi[$nm]->state == "1") {
-                    $durasi[$nm]->total_up = 0;
-                    $durasi[$nm]->total_down = $durasi[$nm]->time_running;
-                    $durasi[$nm]->total_down_text = $this->con_min_days($durasi[$nm]->time_running);
-                    $tempStt[$durasi[$nm]->state]["jumlah"] += 1;
-                } else {
-                    $durasi[$nm]->total_down = 0;
-                    $durasi[$nm]->total_up = $durasi[$nm]->time_running;
-                    $durasi[$nm]->total_up_text = $this->con_min_days($durasi[$nm]->time_running);
-                    $tempStt["2"]["jumlah"] += 1;
-                }
-                continue;
-            }
-            $value->status = $tempStt[$value->state]["stt"];
-            $value->total_up = $value->uptime / $value->total;
-            $value->total_down = $value->downtime / $value->total;
-            $value->total_up_text = $this->con_min_days($value->total_up);
-            $value->total_down_text = $this->con_min_days($value->total_down);
-            $value->time_running = $value->total_up + $value->total_down;
-            $durasi[$nm] = $value;
-        }
-        $mulai = date("Y-m-d", strtotime("-3 day", strtotime(date("Y-m-d")))) . " 00:00:00";
-        $selesai = date("Y-m-d") . " 23:59:59";
-        $query = "SELECT 
+    protected function durationState($mulai, $selesai) {
+        return "SELECT 
     concat('d',devid) as devid,
     -- Mengambil state paling baru
     MAX(state_terbaru) AS state_terakhir,
@@ -239,6 +149,114 @@ FROM (
 WHERE running_count > 0
 GROUP BY devid;
 ";
+    }
+
+    public function index($dept = "WRD") {
+//        $data["dept_id"] = $depth;
+//        $dept = $_GET["dept"] ?? "";
+        $data["show"] = $_GET["show"] ?? "";
+        $data["lokasi"] = $_GET["lokasi"] ?? "";
+        $data["dept"] = $dept;
+        $data["dept_nm"] = "";
+        $data["class"] = $this->uri->segment(1);
+        $ip = $_SERVER['REMOTE_ADDR']; // Mengambil IP pengunjung
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            $data["ip_socket"] = "http://157.20.244.218:8889";
+        } else {
+            $data["ip_socket"] = "ws://10.10.0.17:8889";
+        }
+
+        $model = new $this->m_global;
+//        $data["allMesin"] = $model->setTables("mesin")
+//                        ->setJoins("departemen", "departemen.kode = dept_id", "left")->setWheres(["mesin.status_aktif" => "t", "devid_esp > " => 0, "dept_id" => $dept])
+//                        ->setSelects(["dept_id", "departemen.nama"])->getData();
+
+        if (date("H:i:s") >= $this->waktuShip1 && date("H:i:s") < $this->waktuShip2) {
+            $mulai = date("Y-m-d {$this->waktuShip1}");
+        } else if (date("H:i:s") >= $this->waktuShip2 && date("H:i:s") < $this->waktuShip3) {
+            $mulai = date("Y-m-d {$this->waktuShip2}");
+        } else {
+            $mulai = date("Y-m-d {$this->waktuShip3}");
+        }
+        $sampai = date("Y-m-d H:i:s");
+        $data["times"] = $sampai;
+        $data["ship"] = $mulai;
+        $queryMsn = $this->durationState(date('Y-m-d H:i:s', strtotime("-24 hours")), $sampai);
+        $durasiAllMsn = $model->excQueryWResult($queryMsn)->result();
+        $drsMsn = [];
+        foreach ($durasiAllMsn as $key => $value) {
+            $drsMsn["{$value->devid}"] = (object) array(
+                        "state" => $value->state_terakhir,
+                        "time" => $value->count_state_terakhir,
+                        "time_text" => $this->con_min_days($value->count_state_terakhir)
+            );
+        }
+
+        $model->setTables("mesin mst")
+                ->setJoins("log_mesin log", "mst.devid_esp=log.devid")
+                ->setWheres(["timelog >=" => $mulai, "timelog <=" => $sampai])->setWheres(["status_aktif" => "t"])
+                ->setSelects(["nama_mesin,count(state) as total,state,devid,no_mesin,dept_id,mc_id,devid_esp"])
+                ->setSelects(["COUNT(log.state)*SUM(log.state<>1) as downtime"])
+                ->setSelects(["COUNT(log.state)*SUM(log.state=1) as uptime"])
+                ->setGroups(["devid"])->setOrder(["mst.row_order" => "asc", "MAX(timelog)" => "desc"]);
+        $model->setWheres(["dept_id" => $dept]);
+        if ($data["lokasi"] !== "") {
+            $model->setWheres(["dept_lokasi" => $data["lokasi"]]);
+        }
+        $data["mesin"] = $model->getData();
+        $data["count_mesin"] = count($data["mesin"]);
+        $mulai = date("Y-m-d H:i:s", strtotime("-3 day", strtotime($sampai)));
+        $model->setTables("mesin mst")
+                ->setJoins("log_mesin log", "mst.devid_esp=log.devid")
+                ->setWheres(["timelog >=" => $mulai, "timelog <=" => $sampai, "status_aktif" => "t", "dept_id" => $dept])
+                ->setSelects(["COUNT(log.state)*SUM(log.state<>1) as downtime"])
+                ->setSelects(["COUNT(log.state)*SUM(log.state=1) as uptime"])
+                ->setSelects(["nama_mesin,count(state) as total,state,devid,no_mesin,dept_id,mc_id,max(timelog) as last_time"])
+                ->setGroups(["devid", "state"])->setOrder(["nama_mesin" => "asc", "MAX(timelog)" => "desc"]);
+        if ($data["lokasi"] !== "") {
+            $model->setWheres(["dept_lokasi" => $data["lokasi"]]);
+        }
+        $durasis = $model->getData();
+        $durasi = [];
+        $tempStt = $this->status;
+        if (strtolower($dept) === "tri") {
+            $tempStt = $this->status_tri;
+        }
+
+        foreach ($durasis as $key => $value) {
+            $nm = "d{$value->devid}";
+            if (isset($durasi[$nm])) {
+                $durasi[$nm]->downtime += $value->downtime;
+                $durasi[$nm]->uptime += $value->uptime;
+                $datetime1 = strtotime($durasi[$nm]->last_time);
+                $datetime2 = strtotime($value->last_time);
+                $difference_in_seconds = abs($datetime2 - $datetime1);
+                $durasi[$nm]->time_running = round($difference_in_seconds / 60);
+                if ($durasi[$nm]->state == "1") {
+                    $durasi[$nm]->total_up = 0;
+                    $durasi[$nm]->total_down = $durasi[$nm]->time_running;
+                    $durasi[$nm]->total_down_text = $this->con_min_days($durasi[$nm]->time_running);
+                    $tempStt[$durasi[$nm]->state]["jumlah"] += 1;
+                } else {
+                    $durasi[$nm]->total_down = 0;
+                    $durasi[$nm]->total_up = $durasi[$nm]->time_running;
+                    $durasi[$nm]->total_up_text = $this->con_min_days($durasi[$nm]->time_running);
+                    $tempStt["2"]["jumlah"] += 1;
+                }
+                continue;
+            }
+            $value->status = $tempStt[$value->state]["stt"];
+            $value->total_up = $value->uptime / $value->total;
+            $value->total_down = $value->downtime / $value->total;
+            $value->total_up_text = $this->con_min_days($value->total_up);
+            $value->total_down_text = $this->con_min_days($value->total_down);
+            $value->time_running = $value->total_up + $value->total_down;
+            $durasi[$nm] = $value;
+        }
+        $mulai = date("Y-m-d", strtotime("-3 day", strtotime(date("Y-m-d")))) . " 00:00:00";
+        $selesai = date("Y-m-d") . " 23:59:59";
+        $query = $this->durationState($mulai, $selesai);
         $durasiAll = $model->excQueryWResult($query)->result();
         $drs = [];
         foreach ($durasiAll as $key => $value) {
@@ -248,7 +266,6 @@ GROUP BY devid;
                         "time_text" => $this->con_min_days($value->count_state_terakhir)
             );
         }
-//        log_message("error",json_encode($drs));
         $data["durasiAll"] = $drs;
         $data["durasi"] = $durasi;
         $data["status"] = $tempStt;
@@ -257,6 +274,33 @@ GROUP BY devid;
         $data["departmen"] = $model->setTables("departemen")->setWheres(["kode" => $dept])->getDetail();
 //        $this->load->view('report/v_machine_monitoring_v2_1', $data);
         //cobav2_2+
+        //new
+        $dataListStatus = [];
+        foreach ($tempStt as $key => $value) {
+            $dataListStatus["{$key}"] = [];
+            foreach ($data["mesin"] as $k => $val) {
+                $drs = $durasi["d{$val->devid}"];
+                $durasiAllMsns = $drsMsn["d{$val->devid}"];
+                if ($drs->state == $key) {
+                    $dataListStatus["{$key}"][] = [
+                        "name" => $val->no_mesin,
+                        "esp" => $val->devid_esp,
+                        "min" => $durasiAllMsns->time,
+                        "min_text" => $durasiAllMsns->time_text
+                    ];
+                }
+            }
+        }
+
+        foreach ($dataListStatus as &$group) {
+            usort($group, function ($a, $b) {
+                // Urutkan descending (besar ke kecil) dengan membalik posisi $b dan $a
+                return $b['min'] <=> $a['min'];
+            });
+        }
+        unset($group);
+
+        $data["dataListStatus"] = $dataListStatus;
         $data["heighContainer"] = $this->heigtContainerTL[$dept];
         $this->load->view('report/v_machine_monitoring_v2_2', $data);
     }
@@ -288,7 +332,12 @@ GROUP BY devid;
             } else {
                 $table = "log_mc_timeline";
             }
-            $items = $model->setTables($table)->setWheres(["dept_id" => $dep])->getData();
+            $lokasi = $this->input->post("lokasi");
+            $model->setTables($table)->setWheres(["dept_id" => $dep]);
+            if ($lokasi !== "") {
+                $model->setWheres(["lokasi" => $lokasi]);
+            }
+            $items = $model->getData();
             $model->excQueryWResult("DROP TEMPORARY TABLE IF EXISTS `{$tbl}`;");
             $this->output->set_status_header(200)
                     ->set_content_type('application/json', 'utf-8')
@@ -305,16 +354,21 @@ GROUP BY devid;
             $model = new $this->m_global;
             $dep = $this->input->post("dept");
             $day = $this->input->post("days");
+            $lokasi = $this->input->post("lokasi");
             $sampai = date("Y-m-d");
             $mulai = date("Y-m-d", strtotime("{$day} day", strtotime($sampai)));
 
-            $list = $model->setTables("mesin mst")
-                            ->setJoins("log_mesin log", "mst.devid_esp=log.devid")->setWheres(["status_aktif" => "t"])
-                            ->setWheres(["date(timelog) >=" => $mulai, "date(timelog) <=" => $sampai, "dept_id" => $dep])
-                            ->setSelects(["date(timelog) as tgl,count(state) as total"])
-                            ->setSelects(["COUNT(IF(state = '1', 1, NULL)) as running"])
-                            ->setSelects(["COUNT(DISTINCT devid) as count_mesin"])
-                            ->setGroups(["date(timelog)"])->setOrder(["date(timelog)" => "asc"])->getData();
+            $model->setTables("mesin mst")
+                    ->setJoins("log_mesin log", "mst.devid_esp=log.devid")->setWheres(["status_aktif" => "t"])
+                    ->setWheres(["date(timelog) >=" => $mulai, "date(timelog) <=" => $sampai, "dept_id" => $dep])
+                    ->setSelects(["date(timelog) as tgl,count(state) as total"])
+                    ->setSelects(["COUNT(IF(state = '1', 1, NULL)) as running"])
+                    ->setSelects(["COUNT(DISTINCT devid) as count_mesin"])
+                    ->setGroups(["date(timelog)"])->setOrder(["date(timelog)" => "asc"]);
+            if ($lokasi !== "") {
+                $model->setWheres(["dept_lokasi" => $lokasi]);
+            }
+            $list = $model->getData();
             $this->output->set_status_header(200)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('message' => 'Berhasil', 'icon' => 'fa fa-check', 'type' => 'success', 'data' => $list)));
@@ -336,7 +390,8 @@ GROUP BY devid;
                 $mesins [] = [
                     "id" => $nm,
                     "content" => $value->nama_mesin,
-                    "value" => ($key + 1)
+                    "value" => ($key + 1),
+                    "lokasi" => $value->dept_lokasi
                 ];
             }
             if ($day == 0) {
@@ -354,7 +409,7 @@ GROUP BY devid;
 
             $items = [];
             $tempStts = $this->status;
-            if(strtolower($dept) === "tri")
+            if (strtolower($dept) === "tri")
                 $tempStts = $this->status_tri;
             foreach ($lists as $key => $value) {
                 $nm = "d{$value->devid}";
@@ -391,7 +446,7 @@ GROUP BY devid;
                     foreach ($items[$value["id"]] as $k => $val) {
                         if ($tempStt !== $tempStts[$val["state"]]["warna"]) {
                             if ($tempStt !== "") {
-                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states];
+                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states, "lokasi" => $value["lokasi"]];
                             }
                             $tempStt = $tempStts[$val["state"]]["warna"];
                             $tempStar = $val["start"];
@@ -403,7 +458,7 @@ GROUP BY devid;
                             $date2 = strtotime($val["start"]);
                             $interval = $date2 - $date1;
                             if ($interval > 100) {
-                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states];
+                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states, "lokasi" => $value["lokasi"]];
                                 $tempStt = $tempStts[$val["state"]]["warna"];
                                 $tempStar = $val["start"];
                                 $tempEnd = $val["end"];
@@ -415,7 +470,7 @@ GROUP BY devid;
                         }
                         if (!isset($items[$value["id"]][$k + 1])) {
                             if ($tempStt !== "")
-                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states];
+                                $insert [] = ["nama_mesin" => $name, "warna_status" => $tempStt, "start" => $tempStar, "end" => $tempEnd, "dept_id" => $temDept, "status" => $states, "lokasi" => $value["lokasi"]];
                         }
                     }
                 }
@@ -463,7 +518,7 @@ GROUP BY devid;
                     ->setSelects(["mesin.nama_mesin as mesin,state,date(timelog) as tgl"])
                     ->setSearch(["nama_mesin"])
                     ->setGroups(["devid"])
-                    ->setWheres(["date(timelog) >=" => date("Y-m-d", strtotime($tanggals[0])), "date(timelog) <=" => date("Y-m-d", strtotime($tanggals[1])),""]);
+                    ->setWheres(["date(timelog) >=" => date("Y-m-d", strtotime($tanggals[0])), "date(timelog) <=" => date("Y-m-d", strtotime($tanggals[1])), ""]);
             if (!empty($mesin))
                 $model->setWheres(["devid" => $mesin]);
 
