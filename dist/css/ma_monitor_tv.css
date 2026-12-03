@@ -1,0 +1,84 @@
+.page-wrapper {
+    /* Rotate 90 degrees clockwise from the top-left corner */
+    transform: rotate(90deg);
+    transform-origin: top left;
+
+    /* Swap the dimensions to fill the screen correctly post-rotation */
+    width: 100vh;
+    height: 100vw;
+
+    /* Move it back into the visible viewport frame */
+    position: absolute;
+    top: 0;
+    left: 100vw;
+
+    /* Allow scrolling inside your rotated site layout */
+    overflow-y: auto;
+}
+.oee-value {
+    font-size: 2.1rem;
+}
+#scroll-container {
+    /*height: calc(100vh - 350px);*/
+    height: 50vh;
+}
+.div-stt-list {
+    height: 80vh;
+}
+.card {
+    width: 15%;
+    height: 10em;
+}
+.card .container {
+    height: 30% !important;
+}
+.scrollable-data-container {
+    height: 100vh;
+}
+.c-num {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.card-list {
+    box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
+    transition: 0.3s;
+    /*width: 18%;*/
+    float: left;
+    height: 100%;
+    margin: 3px 3px 3px 3px;
+    font-size: 13px;
+}
+.card-list-vis {
+    display: none !important;
+}
+.f-dgr-list-fcs {
+    font-weight:700;
+    font-size: 14px;
+}
+.f-dgr-list {
+    font-weight:600;
+}
+@media only screen and  (min-width: 1920px){
+    #scroll-container {
+        /*height: calc(100vh - 350px);*/
+        height: 80vh;
+    }
+    .f-dgr-list-fcs {
+        font-size: 1.2rem;
+    }
+    .f-dgr-list {
+        /*font-size:1rem;*/
+        margin-bottom: 10px;
+    }
+    .card {
+        width: 15%;
+        height: 17em;
+    }
+    .card .container {
+        height: 40% !important;
+    }
+    .div-stt-list {
+        height: 100vh;
+    }
+}
