@@ -62,7 +62,7 @@
 @media only screen and  (min-width: 1920px){
     #scroll-container {
         /*height: calc(100vh - 350px);*/
-        height: 80vh;
+        height: 100vh;
     }
     .f-dgr-list-fcs {
         font-size: 1.2rem;
@@ -77,8 +77,5 @@
     }
     .card .container {
         height: 40% !important;
-    }
-    .div-stt-list {
-        height: 100vh;
     }
 }
