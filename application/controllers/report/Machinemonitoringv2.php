@@ -608,9 +608,9 @@ GROUP BY devid;
             return $days . " Days Ago";
         }
         if ((int) $hours === 0) {
-            return "{$mins} Min";
+            return "{$mins}m";
         }
-        return "{$hours} Hours, {$mins} Min";
+        return "{$hours}h, {$mins}m";
     }
 
     protected function in_array_r($needle, $haystack, $strict = false) {
