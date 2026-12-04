@@ -498,7 +498,7 @@
             }
             .item-grids {
                 display: grid;
-                grid-template-columns: 20% 80%;
+                grid-template-columns: 25% 75%;
                 align-items: center;
                 /*gap: 1rem;*/
             }
