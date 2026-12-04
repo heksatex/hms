@@ -596,12 +596,12 @@ GROUP BY devid;
 
     protected function con_min_days($mins) {
 
-        $hours = str_pad(floor($mins / 60), 2, "0", STR_PAD_LEFT);
-        $mins = str_pad($mins % 60, 2, "0", STR_PAD_LEFT);
+        $hours = floor($mins / 60);//str_pad(floor($mins / 60), 2, "0", STR_PAD_LEFT);
+        $mins = $mins % 60;//str_pad($mins % 60, 2, "", STR_PAD_LEFT);
         $days = 0;
         if ((int) $hours > 24) {
-            $days = str_pad(floor($hours / 24), 2, "0", STR_PAD_LEFT);
-            $hours = str_pad($hours % 24, 2, "0", STR_PAD_LEFT);
+            $days = floor($hours / 24);//str_pad(floor($hours / 24), 2, "0", STR_PAD_LEFT);
+            $hours = $hours % 24;// str_pad($hours % 24, 2, "0", STR_PAD_LEFT);
         }
         if ($days > 0) {
 
