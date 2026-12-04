@@ -644,7 +644,7 @@
     <body>
         <div class="page-wrapper">
             <div class="live-bar d-flex justify-content-between align-items-center">
-                <div class="brand"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
+                <div class="brand text-uppercase"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
                 <div class="timestamp" id="realtime-clock">LOADING...</div>
             </div>
             <div class="swiper mySwiper">
@@ -1545,8 +1545,8 @@
                 var value = minute;
                 var units = {
                     "day": 24 * 60,
-                    "hour": 60,
-                    "min": 1
+                    "h": 60,
+                    "m": 1
                 };
 
                 var result = [];
@@ -1558,9 +1558,9 @@
                     for (var name in units) {
                         var p = Math.floor(value / units[name]);
                         if (p == 1)
-                            result.push(" " + p + " " + name);
+                            result.push(" " + p + "" + name);
                         if (p >= 2)
-                            result.push(" " + p + " " + name + "s");
+                            result.push(" " + p + "" + name + "");
                         value %= units[name];
                     }
                 }
@@ -1589,7 +1589,7 @@
                             } else {
                                 //stt-list-msn-ul-
                                 var newsst = `<li class="c-lab item-grids  ${val.state == '2' ? 'f-dgr-list-fcs':'f-dgr-list'} " style="color:#000000;"
-                             id="stt-list-msn-${val.devid}" data-stts="${val.state}" data-times="1" data-text="${sttlistmsntxt}" ><div>${sttlistmsntxt}</div> <div>(1 Min)</div></li>`;
+                             id="stt-list-msn-${val.devid}" data-stts="${val.state}" data-times="1" data-text="${sttlistmsntxt}" ><div>${sttlistmsntxt}</div> <div>(1 m)</div></li>`;
                                 sttlistmsn.remove();
                                 $(`#stt-list-msn-ul-${val.state}`).append(newsst);
 
