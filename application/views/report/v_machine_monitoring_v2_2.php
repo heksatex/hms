@@ -605,7 +605,7 @@
             .tr-show {
                 /*                display: block;
                                 opacity: 1;*/
-                 animation: rowFadeIn 0.35s ease-out forwards;
+                animation: rowFadeIn 0.35s ease-out forwards;
                 transition: opacity 0.3s ease, display 0.3s allow-discrete;
             }
 
@@ -631,6 +631,29 @@
                 }
             }
 
+
+            .floating-bottom-left {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                z-index: 1000;
+
+                /* Transparent background (0.2 = 20% opacity) */
+                background-color: rgba(0, 0, 0, 0.25);
+
+                /* Optional: adds a modern frosted-glass blur behind the box */
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+
+                /* Border & text styling so it stays visible over light/dark backgrounds */
+                color: #000000;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                padding: 3px 8px;
+                border-radius: 25px;
+                text-decoration: none;
+                font-family: sans-serif;
+            }
+
         </style>
         <?php
         if ($show == "tv") {
@@ -643,6 +666,15 @@
     </head>
     <body>
         <div class="page-wrapper">
+            <a class="floating-bottom-left">
+                <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+                </svg>
+                <span id="counterRefresh">1500</span>
+            </a>
             <div class="live-bar d-flex justify-content-between align-items-center">
                 <div class="brand text-uppercase"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
                 <div class="timestamp" id="realtime-clock">LOADING...</div>
@@ -776,7 +808,7 @@
                                                         <?php
                                                         foreach ($dataListStatus[$key] as $kkk => $v) {
                                                             ?>
-                                                            <li class="c-lab item-grids <?= $key === 2 ? 'f-dgr-list-fcs':'f-dgr-list' ?>" style="color:#000000;" id="stt-list-msn-<?= $v["esp"] ?>" data-times="<?= $v["min"] ?>" data-stts="<?= $key ?>" data-text='<?= $v["name"] ?>'>
+                                                            <li class="c-lab item-grids <?= $key === 2 ? 'f-dgr-list-fcs' : 'f-dgr-list' ?>" style="color:#000000;" id="stt-list-msn-<?= $v["esp"] ?>" data-times="<?= $v["min"] ?>" data-stts="<?= $key ?>" data-text='<?= $v["name"] ?>'>
                                                                 <div> <?= "{$v['name']}" ?></div>
                                                                 <div> <?= "({$v["min_text"]})" ?></div>
 
@@ -955,16 +987,21 @@
             }
 
             const getDatas = (() => {
-                return $.ajax({
-                    url: "<?php echo base_url(); ?>report/scadacountdown/list_data",
-                    type: "GET",
-                    data: {
-                        dept: "TRI"
-                    },
-                    complete: function (jqXHR, textStatus) {
-                        unblockUI(function () {}, 200);
-                    }
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        url: "<?php echo base_url(); ?>report/scadacountdown/list_data",
+                        type: "GET",
+                        data: {
+                            dept: "TRI"
+                        },
+                        complete: function (jqXHR, textStatus) {
+                            unblockUI(function () {}, 200);
+                        },
+                        success: (res) => resolve(res),
+                        error: (err) => reject(err)
+                    });
                 });
+
             });
 
 
@@ -996,6 +1033,8 @@
 
                         machineData.push(dt);
                     });
+                }).catch((error) => {
+                    alert_notify('fa fa-close', "Failed Update Data Mesin", 'danger', function () {});
                 });
                 machineData.sort((a, b) => a.sisa - b.sisa);
 //                console.log(machineData);
@@ -1165,35 +1204,43 @@
 
 
             const  asData = ((custom = "") => {
-                return $.ajax({
-                    type: "post",
-                    data: {
-                        dept: "<?= $dept ?>",
-                        custom: custom,
-                        day: daysTimeline,
-                        lokasi: "<?= $lokasi ?>"
-                    },
-                    url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_items",
-                    complete: function (jqXHR, textStatus) {
-                        unblockUI(function () {}, 200);
-                    }
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        type: "post",
+                        data: {
+                            dept: "<?= $dept ?>",
+                            custom: custom,
+                            day: daysTimeline,
+                            lokasi: "<?= $lokasi ?>"
+                        },
+                        url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_items",
+                        complete: function (jqXHR, textStatus) {
+                            unblockUI(function () {}, 200);
+                        },
+                        success: (res) => resolve(res),
+                        error: (err) => reject(err)
+                    });
                 });
             });
             loop = 0;
             const updateData = (async(custom = "") => {
-                return $.ajax({
-                    type: "post",
-                    data: {
-                        day: daysTimeline,
-                        custom: custom,
-                        dept: "<?= $dept ?>",
-                        lokasi: "<?= $lokasi ?>"
-                    },
-                    url: "<?php echo base_url(); ?>report/machinemonitoringv2/ins_timeline",
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        type: "post",
+                        data: {
+                            day: daysTimeline,
+                            custom: custom,
+                            dept: "<?= $dept ?>",
+                            lokasi: "<?= $lokasi ?>"
+                        },
+                        url: "<?php echo base_url(); ?>report/machinemonitoringv2/ins_timeline",
 
-                    complete: function (jqXHR, textStatus) {
-                        unblockUI(function () {}, 200);
-                    }
+                        complete: function (jqXHR, textStatus) {
+                            unblockUI(function () {}, 200);
+                        },
+                        success: (res) => resolve(res),
+                        error: (err) => reject(err)
+                    });
                 });
             });
             var runToday = 0;
@@ -1215,6 +1262,8 @@
                         runToday += parseInt(sd.running);
                         timeRunToday += getMinuteDate(moment().toString(), moment().toString()) * sd.count_mesin;
                     });
+                }).catch((error) => {
+                    alert_notify('fa fa-close', "Failed Update Data Grafik", 'danger', function () {});
                 });
                 updatePersenToday(1, false);
             }
@@ -1293,6 +1342,8 @@
                         }
 
                     });
+                }).catch((error) => {
+                    alert_notify('fa fa-close', "Failed Update Data", 'danger', function () {});
                 });
                 const now = new Date();
                 const endTimeLimit = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0).getTime();
@@ -1420,8 +1471,10 @@
                         persens += pr * 100;
                         values.push((pr * 100));
                     });
+                }).catch((error) => {
+                    alert_notify('fa fa-close', "Failed Update Data Grafik 30 Days", 'danger', function () {});
                 });
-                persens = (persens/values.length).toFixed(2);
+                persens = (persens / values.length).toFixed(2);
                 $(".persen-util").html(`${persens}%`);
                 const option = {
                     grid: {top: 10, bottom: 20, left: 30, right: 10},
@@ -1497,17 +1550,21 @@
             }
 
             const  asDataGrafik = ((day = - 30) => {
-                return $.ajax({
-                    type: "post",
-                    data: {
-                        dept: "<?= $dept ?>",
-                        days: day,
-                        lokasi: "<?= $lokasi ?>"
-                    },
-                    url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_grafiks",
-                    complete: function (jqXHR, textStatus) {
-                        unblockUI(function () {}, 200);
-                    }
+                return new Promise((resolve, reject) => {
+                    $.ajax({
+                        type: "post",
+                        data: {
+                            dept: "<?= $dept ?>",
+                            days: day,
+                            lokasi: "<?= $lokasi ?>"
+                        },
+                        url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_grafiks",
+                        complete: function (jqXHR, textStatus) {
+                            unblockUI(function () {}, 200);
+                        },
+                        success: (res) => resolve(res),
+                        error: (err) => reject(err)
+                    });
                 });
             });
 
@@ -1588,7 +1645,7 @@
                                 sttlistmsn.html(`<div>${sttlistmsntxt}</div> <div>(${mntText})</div>`);
                             } else {
                                 //stt-list-msn-ul-
-                                var newsst = `<li class="c-lab item-grids  ${val.state == '2' ? 'f-dgr-list-fcs':'f-dgr-list'} " style="color:#000000;"
+                                var newsst = `<li class="c-lab item-grids  ${val.state == '2' ? 'f-dgr-list-fcs' : 'f-dgr-list'} " style="color:#000000;"
                              id="stt-list-msn-${val.devid}" data-stts="${val.state}" data-times="1" data-text="${sttlistmsntxt}" ><div>${sttlistmsntxt}</div> <div>(1 m)</div></li>`;
                                 sttlistmsn.remove();
                                 $(`#stt-list-msn-ul-${val.state}`).append(newsst);
@@ -1647,6 +1704,7 @@
             socket.onmessage = async function (event) {
                 loop += 1;
                 refreshPage += 1;
+                $("#counterRefresh").html(1500 - refreshPage);
                 if (refreshPage === 1500)
                     window.location.reload();
                 var data = JSON.parse(event.data);
