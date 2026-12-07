@@ -207,6 +207,8 @@ class Fakturpenjualan extends MY_Controller {
             $marketing = $this->input->post("marketing");
             $tipe = $this->input->post("tipe");
             $customer = $this->input->post("customer");
+            $lunas = $this->input->post("lunas") ?? "";
+            $status = $this->input->post("status") ?? "";
             if ($tanggal !== "") {
                 $tanggals = explode(" - ", $tanggal);
                 $model->setWheres(["date(tanggal) >=" => $tanggals[0], "date(tanggal) <=" => $tanggals[1]]);
@@ -219,6 +221,12 @@ class Fakturpenjualan extends MY_Controller {
             }
             if ($customer !== "") {
                 $model->setWheres(["partner_id" => $customer]);
+            }
+            if ($lunas !== "") {
+                $model->setWheres(["lunas" => $lunas]);
+            }
+            if ($status !== "") {
+                $model->setWheres(["acc_faktur_penjualan.status <>" => "cancel"]);
             }
             return $model;
         } catch (Exception $ex) {
@@ -316,6 +324,13 @@ class Fakturpenjualan extends MY_Controller {
             $sheet->setCellValue("l{$row}", 'Pelunasan');
             $no = 0;
             foreach ($data as $key => $value) {
+                $sjs = explode("/", $value->no_sj);
+                $dpp = $value->grand_total * $value->kurs_nominal;
+                $ppn = $value->ppn * $value->kurs_nominal;
+                if (in_array($sjs[0], ["SJM", "SAMPLE"])) {
+                    $dpp = 0;
+                    $ppn = 0;
+                }
                 $row++;
                 $no++;
                 $sheet->setCellValue("A{$row}", $no);
@@ -326,8 +341,8 @@ class Fakturpenjualan extends MY_Controller {
                 $sheet->setCellValue("F{$row}", $value->tipe);
                 $sheet->setCellValue("G{$row}", $value->marketing_nama);
                 $sheet->setCellValue("H{$row}", $value->partner_nama);
-                $sheet->setCellValue("I{$row}", $value->grand_total * $value->kurs_nominal);
-                $sheet->setCellValue("j{$row}", $value->ppn * $value->kurs_nominal);
+                $sheet->setCellValue("I{$row}", $dpp);
+                $sheet->setCellValue("j{$row}", $ppn);
                 $sheet->setCellValue("k{$row}", $value->total_piutang_rp);
                 $sheet->setCellValue("l{$row}", $value->lunas);
             }
@@ -381,10 +396,30 @@ class Fakturpenjualan extends MY_Controller {
                 case "":
                     throw new Exception("", 500);
                     break;
+                case "~":
+                    break;
                 default:
                     $model->setWheres(["no_sj REGEXP" => $exp]);
                     break;
             }
+
+            $tanggal = $this->input->post("tanggal");
+            $marketing = $this->input->post("marketing");
+            $customer = $this->input->post("customer");
+
+            if ($tanggal !== "") {
+                $tanggals = explode(" - ", $tanggal);
+                $model->setWheres(["date(do.tanggal_dokumen) >=" => $tanggals[0], "date(do.tanggal_dokumen) <=" => $tanggals[1]]);
+            }
+            if ($marketing !== "") {
+                $model->setWheres(["p.sales_kode" => $marketing]);
+            }
+            
+            if ($customer !== "") {
+                $model->setWheres(["p.customer_id" => $customer]);
+            }
+
+
             $data = [];
             $no = $_POST['start'];
             foreach ($model->getData() as $field) {
