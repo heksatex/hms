@@ -379,7 +379,11 @@ class Fakturpenjualan extends MY_Controller {
 
     public function list_sj() {
         try {
+            $tanggal = $this->input->post("tanggal");
+            $marketing = $this->input->post("marketing");
+            $customer = $this->input->post("customer");
             $tipe = $this->input->post("tipe");
+            
             $model = new $this->m_global;
             $model->setTables("delivery_order do")->setJoins("picklist p", "p.no = do.no_picklist")
                     ->setJoins("mst_sales_group msg", "msg.kode_sales_group = p.sales_kode", "left")
@@ -387,7 +391,7 @@ class Fakturpenjualan extends MY_Controller {
                     ->setJoins("partner pr", "pr.id = p.customer_id", "left")
                     ->setOrders([null, "do.no_sj", "do.no_picklist", "do.tanggal_dokumen", "pr.nama", "msg.nama_sales_group"])
                     ->setOrder(["do.tanggal_dokumen" => "asc"])->setWheres(["do.status" => "done", "faktur" => 0])
-                    ->setSelects(["do.no_sj,do.no_picklist,tanggal_dokumen", "pr.nama as buyer", "msg.nama_sales_group as marketing"]);
+                    ->setSelects(["do.no_sj,do.no_picklist,date(do.tanggal_dokumen) as tanggal_dokumen", "pr.nama as buyer", "msg.nama_sales_group as marketing"]);
             $exp = implode("|", ($this->sj_tipe[$tipe] ?? []));
             switch ($tipe) {
                 case "makloon":
@@ -402,10 +406,6 @@ class Fakturpenjualan extends MY_Controller {
                     $model->setWheres(["no_sj REGEXP" => $exp]);
                     break;
             }
-
-            $tanggal = $this->input->post("tanggal");
-            $marketing = $this->input->post("marketing");
-            $customer = $this->input->post("customer");
 
             if ($tanggal !== "") {
                 $tanggals = explode(" - ", $tanggal);
@@ -427,7 +427,7 @@ class Fakturpenjualan extends MY_Controller {
                 $data[] = [
                     $no,
                     $field->no_sj,
-                    date("Y-m-d", strtotime($field->tanggal_dokumen)),
+                    $field->tanggal_dokumen,
                     $field->no_picklist,
                     $field->buyer,
                     $field->marketing,
