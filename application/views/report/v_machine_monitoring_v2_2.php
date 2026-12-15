@@ -1712,15 +1712,14 @@
                 refreshPage += 1;
                 $("#counterRefresh").html(Math.abs(1500 - refreshPage));
                 if (refreshPage >= 1500) {
+                    refreshPage = 0;
                     const thisTime = moment();
                     if (thisTime.hour() >= 12) {
                         if (!thisTime.isBetween(timeStartBackupSiang, timeEndBackupSiang)) {
-                            refreshPage = 0;
                             window.location.reload();
                         }
                     } else {
                         if (!thisTime.isBetween(timeStartBackupMalam, timeEndBackupMalam)) {
-                            refreshPage = 0;
                             window.location.reload();
                         }
                     }
