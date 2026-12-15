@@ -379,9 +379,9 @@ class Fakturpenjualan extends MY_Controller {
 
     public function list_sj() {
         try {
-            $tanggal = $this->input->post("tanggal");
-            $marketing = $this->input->post("marketing");
-            $customer = $this->input->post("customer");
+            $tanggal = $this->input->post("tanggal") ?? "";
+            $marketing = $this->input->post("marketing") ?? "";
+            $customer = $this->input->post("customer") ?? "";
             $tipe = $this->input->post("tipe");
             
             $model = new $this->m_global;
