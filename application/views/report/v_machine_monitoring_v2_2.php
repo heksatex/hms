@@ -681,7 +681,7 @@
             </div>
             <div class="swiper mySwiper">
                 <div class="swiper-wrapper">
-                    <?php if (strtolower($dept) === "wrd") { ?>
+                    <?php if (strtolower($dept) === "dev_wrd") { ?>
                         <div class="swiper-slide" data-swiper-autoplay="300000">
                             <!-- FIXED HEADER -->
                             <div class="fixed-top-wrapper">
@@ -980,7 +980,7 @@
                     refSec = 0;
                     refresh = false;
 
-                    initTableDOM();
+//                    initTableDOM();
                 }
                 if (refSec > 300)
                     refresh = true;
@@ -1701,12 +1701,31 @@
                 updateSummary();
             });
             var refreshPage = 0;
+            const timeStartBackupSiang = moment('12:00', 'HH:mm');
+            const timeEndBackupSiang = moment('12:15', 'HH:mm');
+
+            const timeStartBackupMalam = moment('00:00', 'HH:mm');
+            const timeEndBackupMalam = moment('00:30', 'HH:mm');
+
             socket.onmessage = async function (event) {
                 loop += 1;
                 refreshPage += 1;
-                $("#counterRefresh").html(1500 - refreshPage);
-                if (refreshPage === 1500)
-                    window.location.reload();
+                $("#counterRefresh").html(Math.abs(1500 - refreshPage));
+                if (refreshPage >= 1500) {
+                    const thisTime = moment();
+                    if (thisTime.hour() >= 12) {
+                        if (!thisTime.isBetween(timeStartBackupSiang, timeEndBackupSiang)) {
+                            refreshPage = 0;
+                            window.location.reload();
+                        }
+                    } else {
+                        if (!thisTime.isBetween(timeStartBackupMalam, timeEndBackupMalam)) {
+                            refreshPage = 0;
+                            window.location.reload();
+                        }
+                    }
+
+                }
                 var data = JSON.parse(event.data);
                 if (data["version"] != undefined && data["version"] == 2) {
                     updateContents(data["data"]);
@@ -1729,7 +1748,7 @@
                 drawTrendChart();
                 if (countMesin > 10)
                     initAutoScroll();
-                if ("<?= $dept ?>".toLowerCase() === "wrd") {
+                if ("<?= $dept ?>".toLowerCase() === "dev_wrd") {
                     initTableDOM();
                     updateTimerValues();
                     setTimeout(() => {
