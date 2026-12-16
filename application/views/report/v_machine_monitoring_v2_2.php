@@ -1701,11 +1701,11 @@
                 updateSummary();
             });
             var refreshPage = 0;
-            const timeStartBackupSiang = moment('12:00', 'HH:mm');
-            const timeEndBackupSiang = moment('12:15', 'HH:mm');
+            const timeStartBackupSiang = moment('12:00:00', 'HH:mm:ss');
+            const timeEndBackupSiang = moment('12:15:59', 'HH:mm:ss');
 
-            const timeStartBackupMalam = moment('00:00', 'HH:mm');
-            const timeEndBackupMalam = moment('00:30', 'HH:mm');
+            const timeStartBackupMalam = moment('00:00:00', 'HH:mm:ss');
+            const timeEndBackupMalam = moment('00:30:59', 'HH:mm:ss');
 
             socket.onmessage = async function (event) {
                 loop += 1;
