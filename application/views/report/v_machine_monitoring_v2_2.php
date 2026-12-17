@@ -1714,11 +1714,11 @@
                 if (refreshPage >= 1500) {
                     refreshPage = 0;
                     const thisTime = moment();
-                    if (thisTime.hour() >= 12) {
+                    if (thisTime.hour() >= 13 && thisTime.hour() < 23) {
                         if (!thisTime.isBetween(timeStartBackupSiang, timeEndBackupSiang)) {
                             window.location.reload();
                         }
-                    } else {
+                    } else if (thisTime.hour() >= 1 && thisTime.hour() < 11) {
                         if (!thisTime.isBetween(timeStartBackupMalam, timeEndBackupMalam)) {
                             window.location.reload();
                         }
