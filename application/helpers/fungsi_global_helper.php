@@ -215,7 +215,7 @@ function getRomawi($bln) {
 }
 
 function getIpPubic(string $param) {
-    return "http://202.150.151.163:8880/" . $param;
+    return "http://157.20.244.218:8880/" . $param;
 }
 
 function searchOnArray(array $data, string $keySearch, string $valueSearch) {
@@ -355,6 +355,22 @@ function getBrowser()
         'platform'  => $platform,
         'pattern'    => $pattern
     );
-} 
+}
+
+    //portWS 
+
+     function getPortWS($dept, $lokasi = "") {
+         $portWS = [
+        "WRD" => 7773,
+        "TRI" => [
+            "TRD" => 7771,
+            "TRB" => 7772,
+        ]
+    ];
+        $pp = $portWS[$dept];
+        if (is_array($pp))
+            return $pp[$lokasi];
+        return $pp;
+    }
 
 ?>
