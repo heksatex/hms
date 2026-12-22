@@ -89,6 +89,7 @@ class Machinemonitoringv2 extends MY_Controller {
         ]
     ];
 
+
 //($value->state == 0) ? '#198754' : '#dc3545'
     public function __construct() {
         parent::__construct();
@@ -160,12 +161,6 @@ GROUP BY devid;
         $data["dept_nm"] = "";
         $data["class"] = $this->uri->segment(1);
         $ip = $_SERVER['REMOTE_ADDR']; // Mengambil IP pengunjung
-
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            $data["ip_socket"] = "http://157.20.244.218:8889";
-        } else {
-            $data["ip_socket"] = "ws://10.10.0.17:8889";
-        }
 
         $model = new $this->m_global;
 //        $data["allMesin"] = $model->setTables("mesin")
@@ -302,6 +297,13 @@ GROUP BY devid;
 
         $data["dataListStatus"] = $dataListStatus;
         $data["heighContainer"] = $this->heigtContainerTL[$dept];
+        
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            $data["ip_socket"] = "http://157.20.244.218:".getPortWS($dept,$data["lokasi"]);
+        } else {
+            $data["ip_socket"] = "ws://10.10.0.17:".getPortWS($dept,$data["lokasi"]);
+        }
+        
         $this->load->view('report/v_machine_monitoring_v2_2', $data);
     }
 
@@ -596,12 +598,12 @@ GROUP BY devid;
 
     protected function con_min_days($mins) {
 
-        $hours = floor($mins / 60);//str_pad(floor($mins / 60), 2, "0", STR_PAD_LEFT);
-        $mins = $mins % 60;//str_pad($mins % 60, 2, "", STR_PAD_LEFT);
+        $hours = floor($mins / 60); //str_pad(floor($mins / 60), 2, "0", STR_PAD_LEFT);
+        $mins = $mins % 60; //str_pad($mins % 60, 2, "", STR_PAD_LEFT);
         $days = 0;
         if ((int) $hours > 24) {
-            $days = floor($hours / 24);//str_pad(floor($hours / 24), 2, "0", STR_PAD_LEFT);
-            $hours = $hours % 24;// str_pad($hours % 24, 2, "0", STR_PAD_LEFT);
+            $days = floor($hours / 24); //str_pad(floor($hours / 24), 2, "0", STR_PAD_LEFT);
+            $hours = $hours % 24; // str_pad($hours % 24, 2, "0", STR_PAD_LEFT);
         }
         if ($days > 0) {
 
