@@ -363,6 +363,22 @@ function getBrowser()
         'platform'  => $platform,
         'pattern'    => $pattern
     );
-} 
+}
+
+    //portWS 
+
+     function getPortWS($dept, $lokasi = "") {
+         $portWS = [
+        "WRD" => 7773,
+        "TRI" => [
+            "TRD" => 7771,
+            "TRB" => 7772,
+        ]
+    ];
+        $pp = $portWS[$dept];
+        if (is_array($pp))
+            return $pp[$lokasi];
+        return $pp;
+    }
 
 ?>
