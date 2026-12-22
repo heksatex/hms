@@ -750,13 +750,13 @@
                         <div class="container-fluid">
                             <div class="summary-wrapper div-stt-list">
                                 <div class="row align-items-center">
-                                    <div class="col-md-6 border-end border-light">
+                                    <div class="col-md-8 border-end border-light">
                                         <div class="row align-items-center">
-                                            <div class="col-md-4 text-center">
+                                            <div class="col-md-5 text-center">
                                                 <div class="small fw-bold text-muted text-uppercase mb-1" style="font-size: 0.55rem;">Today's Utilization</div>
                                                 <div class="oee-value persen-today">0%</div>
                                             </div>
-                                            <div class="col-md-8">
+                                            <div class="col-md-7">
                                                 <div class="row g-2">
                                                     <?php
                                                     $state = [];
@@ -784,7 +784,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6 ps-4">
+                                    <div class="col-md-4 ps-2">
                                         <div class="d-flex justify-content-between align-items-center mb-1">
                                             <div class="small fw-bold text-muted text-uppercase" style="font-size: 0.6rem;">30-Day Utilization</div>
                                             <div class="small fw-bold" style="color: var(--accent-blue); font-size: 0.7rem;">MTD AVG: <span class="persen-util">0</span></div>
@@ -994,6 +994,7 @@
                         data: {
                             dept: "TRI"
                         },
+                        cache: false,
                         complete: function (jqXHR, textStatus) {
                             unblockUI(function () {}, 200);
                         },
@@ -1213,6 +1214,7 @@
                             day: daysTimeline,
                             lokasi: "<?= $lokasi ?>"
                         },
+                        cache: false,
                         url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_items",
                         complete: function (jqXHR, textStatus) {
                             unblockUI(function () {}, 200);
@@ -1234,7 +1236,7 @@
                             lokasi: "<?= $lokasi ?>"
                         },
                         url: "<?php echo base_url(); ?>report/machinemonitoringv2/ins_timeline",
-
+                        cache: false,
                         complete: function (jqXHR, textStatus) {
                             unblockUI(function () {}, 200);
                         },
@@ -1558,6 +1560,7 @@
                             days: day,
                             lokasi: "<?= $lokasi ?>"
                         },
+                        cache: false,
                         url: "<?php echo base_url(); ?>report/machinemonitoringv2/get_grafiks",
                         complete: function (jqXHR, textStatus) {
                             unblockUI(function () {}, 200);
@@ -1701,34 +1704,63 @@
                 updateSummary();
             });
             var refreshPage = 0;
-            const timeStartBackupSiang = moment('12:00:00', 'HH:mm:ss');
-            const timeEndBackupSiang = moment('12:15:59', 'HH:mm:ss');
+            function isOutsideRanges(currentTimeStr) {
+                const format = 'HH:mm';
+                const current = moment(currentTimeStr, format);
 
-            const timeStartBackupMalam = moment('00:00:00', 'HH:mm:ss');
-            const timeEndBackupMalam = moment('00:30:59', 'HH:mm:ss');
+                function isBetween(now, startStr, endStr) {
+                    let start = moment(startStr, format);
+                    let end = moment(endStr, format);
+
+                    // Handle overnight ranges (e.g., 23:30 to 00:30)
+                    if (end.isBefore(start)) {
+                        // If current time is after midnight (e.g., 00:15), shift start to yesterday
+                        if (now.isBefore(start)) {
+                            start.subtract(1, 'day');
+                        } else {
+                            // If current time is before midnight (e.g., 23:45), shift end to tomorrow
+                            end.add(1, 'day');
+                        }
+                    }
+
+                    // '[]' makes the start and end times inclusive
+                    return now.isBetween(start, end, null, '[]');
+                }
+
+                const inFirstRange = isBetween(current, '11:45', '12:30');
+                const inSecondRange = isBetween(current, '23:50', '00:50');
+
+                // Returns true if current time is NOT in either range
+                return !inFirstRange && !inSecondRange;
+            }
 
             socket.onmessage = async function (event) {
                 loop += 1;
                 refreshPage += 1;
                 $("#counterRefresh").html(Math.abs(1500 - refreshPage));
                 if (refreshPage >= 1500) {
+                    localStorage.clear();
+                    sessionStorage.clear();
                     refreshPage = 0;
                     const thisTime = moment();
-                    if (thisTime.hour() >= 13 && thisTime.hour() < 23) {
-                        if (!thisTime.isBetween(timeStartBackupSiang, timeEndBackupSiang)) {
-                            window.location.reload();
-                        }
-                    } else if (thisTime.hour() >= 1 && thisTime.hour() < 11) {
-                        if (!thisTime.isBetween(timeStartBackupMalam, timeEndBackupMalam)) {
-                            window.location.reload();
-                        }
+                    if(isOutsideRanges(thisTime)){
+                        window.location.reload();
                     }
+//                    if (thisTime.hour() >= 13 && thisTime.hour() < 23) {
+////                        if (!thisTime.isBetween(timeStartBackupSiang, timeEndBackupSiang)) {
+//                        window.location.reload();
+////                        }
+//                    } else if (thisTime.hour() >= 1 && thisTime.hour() < 11) {
+////                        if (!thisTime.isBetween(timeStartBackupMalam, timeEndBackupMalam)) {
+//                        window.location.reload();
+////                        }
+//                    }
 
                 }
                 var data = JSON.parse(event.data);
                 if (data["version"] != undefined && data["version"] == 2) {
                     updateContents(data["data"]);
-                    if (loop > 20) {
+                    if (loop === 100) {
                         if (daysTimeline === 0 && zoomsTimeline === false)
                             await drawTimeline();
                         await persenToday();
@@ -1758,7 +1790,7 @@
                 updateClock();
                 setInterval(() => {
                     updateClock();
-                    if ("<?= $dept ?>".toLowerCase() === "wrd")
+                    if ("<?= $dept ?>".toLowerCase() === "dev_wrd")
                         updateTimerValues();
 
                 }, 1000);
