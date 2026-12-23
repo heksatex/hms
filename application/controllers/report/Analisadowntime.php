@@ -30,9 +30,13 @@ class Analisadowntime extends MY_Controller {
 
     public function index($id_depth = "ADM", $depth = "WRD") {
         $model = new $this->m_global;
+        $data["lokasi"] = $_GET["lokasi"] ?? "";
         $data['id_dept'] = $id_depth;
         $data['dept'] = $depth;
         $model->setTables("mesin")->setWheres(["dept_id" => $depth, 'devid_esp > ' => 0])->setSelects(["nama_mesin", "devid_esp"]);
+        if($data["lokasi"]!=="") {
+            $model->setWheres(["dept_lokasi" => $data["lokasi"]]);
+        }
         $data["mesin"] = $model->getData();
         $data["count_mesin"] = $model->getDataCountFiltered();
         $this->load->view('report/v_analisa_downtime_' . strtolower($depth), $data);
@@ -43,6 +47,7 @@ class Analisadowntime extends MY_Controller {
             $tanggal = $this->input->post("tanggal");
             $tanggals = explode(" - ", $tanggal);
             $mesin = $this->input->post("mesin");
+            $lokasi = $this->input->post("lokasi") ?? "";
 
             $model = new $this->m_global;
             $select = [
@@ -72,6 +77,9 @@ class Analisadowntime extends MY_Controller {
             if (!empty($mesin)) {
                 $model->setWheres(["devid" => $mesin]);
             }
+            if(!$lokasi !== "") {
+                 $model->setWheres(["dept_lokasi" => $lokasi]);
+            }
             $date1 = date_create($tanggals[0]);
             $date2 = date_create($tanggals[1]);
             $interval = date_diff($date1, $date2);
@@ -92,7 +100,6 @@ class Analisadowntime extends MY_Controller {
             $imageData = $this->input->post("img");
             $tbl = $this->input->post("tbl");
             $dept = $this->input->post("dept");
-
             if (preg_match('/^data:image\/(\w+);base64,/', $imageData)) {
                 $imageData = substr($imageData, strpos($imageData, ',') + 1);
             }

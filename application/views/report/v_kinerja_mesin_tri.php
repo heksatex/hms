@@ -137,7 +137,8 @@
                     type: "post",
                     data: {
                         tanggal: $("#tanggal").val(),
-                        mesin: $(".mesin").val()
+                        mesin: $(".mesin").val(),
+                        lokasi: "<?= $lokasi ?>"
                     },
                     url: "<?= base_url("report/kinerjamesin/get_grafiks/{$dept}"); ?>",
                     complete: function (jqXHR, textStatus) {
@@ -200,7 +201,7 @@
                         totals[shift]["problem"] = (totals[shift]["problem"] / 60).toFixed(2);
                         totals[shift]["nyucuk"] = (totals[shift]["nyucuk"] / 60).toFixed(2);
                         totals[shift]["noorder"] = (totals[shift]["noorder"] / 60).toFixed(2);
-                         totals[shift]["total"] = (totals[shift]["total"] / 60);
+                        totals[shift]["total"] = (totals[shift]["total"] / 60);
                     });
                 });
 
@@ -394,7 +395,7 @@
                             tanggal: $("#tanggal").val(),
                             tbl: totals,
                             mesin: $(".mesin").val(),
-                            dept :"<?= $dept ?>"
+                            dept: "<?= $dept ?>"
                         },
                         url: "<?php echo base_url(); ?>report/kinerjamesin/export",
                         complete: function (jqXHR, textStatus) {
