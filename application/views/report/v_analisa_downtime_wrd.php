@@ -140,7 +140,8 @@
                     type: "POST",
                     data: {
                         tanggal: $("#tanggal").val(),
-                        mesin: $(".mesin").val()
+                        mesin: $(".mesin").val(),
+                        lokasi :"<?= $lokasi ?>"
                     },
                     url: '<?= base_url("report/analisadowntime/get_grafiks/{$dept}"); ?>',
                     complete: function (jqXHR, textStatus) {

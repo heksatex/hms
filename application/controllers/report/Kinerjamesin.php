@@ -32,8 +32,12 @@ class Kinerjamesin extends MY_Controller {
     public function index($id_depth = "KNM", $depth = "WRD") {
         $model = new $this->m_global;
         $data['id_dept'] = $id_depth;
+         $data["lokasi"] = $_GET["lokasi"] ?? "";
         $data['dept'] = $depth;
         $model->setTables("mesin")->setWheres(["dept_id" => $depth, 'devid_esp > ' => 0])->setSelects(["nama_mesin", "devid_esp"]);
+        if($data["lokasi"]!=="") {
+            $model->setWheres(["dept_lokasi" => $data["lokasi"]]);
+        }
         $data["mesin"] = $model->getData();
         $this->load->view('report/v_kinerja_mesin_' . strtolower($depth), $data);
     }
@@ -43,6 +47,7 @@ class Kinerjamesin extends MY_Controller {
 
             $mesin = $this->input->post("mesin");
             $tanggal = $this->input->post("tanggal");
+              $lokasi = $this->input->post("lokasi") ?? "";
             $tanggals = explode(" - ", $tanggal);
             $select = ["COUNT(IF(state = '1', 1, NULL)) as running",
                 "COUNT(IF(state = '2', 1, NULL)) as noresp",
@@ -81,7 +86,9 @@ class Kinerjamesin extends MY_Controller {
             if (!empty($mesin)) {
                 $model->setWheres(["devid" => $mesin]);
             }
-
+            if(!$lokasi !== "") {
+                 $model->setWheres(["dept_lokasi" => $lokasi]);
+            }
             $this->output->set_status_header(200)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('message' => 'Berhasil', 'icon' => 'fa fa-check', 'type' => 'success', 'data' => $model->getData(), 'total_mesin' => $totalMesin->totalmesin ?? 0)));
