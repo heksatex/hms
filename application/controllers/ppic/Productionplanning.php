@@ -74,16 +74,16 @@ class Productionplanning extends MY_Controller {
         try {
             $dep = $this->input->get("dept");
             $model = new $this->m_global;
-            $model->setTables("mesin mst")->setWheres(["status_aktif" => "t", "dept_id" => $dep,"devid_esp >" => 0])
+            $model->setTables("mesin mst")->setWheres(["status_aktif" => "t", "dept_id" => $dep, "devid_esp >" => 0])
                     ->setJoins("product_planning_mesin ppm", "ppm.mc_id = mst.mc_id", "left")
                     ->setOrder(["CAST(SUBSTR(nama_mesin FROM 3) AS UNSIGNED)" => "asc"])
                     ->setSelects(["mst.*", "coalesce(benang,'') as benang", "coalesce(time,now()) as time", "coalesce(qty,0) as qty", "coalesce(estimasi,now()) as est"])
-                    ->setSelects(["CONCAT('brk-',ppm.id) as ids"])->getData();
+                    ->setSelects(["CONCAT('brk-',ppm.id) as ids,lokasi_stock"]);
             $this->output->set_status_header(200)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('data' => $model->getData())));
         } catch (Exception $ex) {
-            $this->output->set_status_header($ex->getCode() ?? 500)
+            $this->output->set_status_header(500)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('message' => $ex->getMessage(), 'icon' => 'fa fa-warning', 'type' => 'danger')));
         }
@@ -122,7 +122,7 @@ class Productionplanning extends MY_Controller {
 
             $model->setSelects(["mp.kode", "mp.nama_produk", "COALESCE(start_time,'') as start_time", "COALESCE(finish_time,'') as finish_time", "mp.status"]);
             $model->setSelects(["COALESCE(total_minute,0) as total_minute", "COALESCE(mc_id,'') as mc_id", "COALESCE(pp.mc,'') as mc", "mp.qty", "mp.uom", "mp.reff_note"])
-                    ->setSelects(["sum(mpt.qty) as qty_target","speed","speed_unit"]);
+                    ->setSelects(["sum(mpt.qty) as qty_target", "speed", "speed_unit"]);
             $count = $model->getDataCountFiltered();
             $_POST['length'] = 20;
             $_POST['start'] = 0;
@@ -161,9 +161,11 @@ class Productionplanning extends MY_Controller {
             if (count($checkMrp) > 0) {
                 throw new \Exception("MO dalam status 'Done'", 500);
             }
-            $checkMrp = $model->setTables("mrp_production")->setWhereIn("kode", $kode)->getDetail();
             $model->updateBatch($update, "kode");
-            $this->_module->gen_history_deptid('manufacturing', $kode[0], "edit", logArrayToString("; ", array_merge(["remove"=>"product planning"],$update[0])), $username,$checkMrp->dept_id);  
+            $checkMrp = $model->setTables("mrp_production")->setWhereIn("kode", $kode)->getDetail();
+            if ($checkMrp) {
+                $this->_module->gen_history_deptid('manufacturing', $kode[0], "edit", logArrayToString("; ", array_merge(["remove" => "product planning"], $update[0])), $username, $checkMrp->dept_id);
+            }
             if (!$this->_module->finishTransaction()) {
                 throw new \Exception('Gagal Menyimpan Data', 500);
             }
@@ -180,24 +182,24 @@ class Productionplanning extends MY_Controller {
 
     public function update_plan() {
         try {
-             $username = $this->session->userdata('username');
+            $username = $this->session->userdata('username');
             $model = new $this->m_global;
             $this->_module->startTransaction();
             $dt = $this->input->post("dt");
             foreach ($dt as $key => $value) {
-                $value = (object)$value;
+                $value = (object) $value;
                 $kode = $value->kode;
                 $mc = $value->group;
                 $start = $value->start_time;
                 $finish = $value->finish_time;
                 $minute = $value->total_minute;
                 $tipe = $value->tipe;
-                $check = $model->setTables("product_planning")->setWheres(["kode" => $kode],true)->getDetail();
+                $check = $model->setTables("product_planning")->setWheres(["kode" => $kode], true)->getDetail();
                 if (!$check) {
                     throw new \Exception('Data Tidak Ditemukan', 500);
                 }if ($tipe === "box") {
                     $model->update(["total_minute" => $minute]);
-                    $checkStt = $model->setTables("mrp_production")->setWheres(["kode" => $kode],true)->getDetail();
+                    $checkStt = $model->setTables("mrp_production")->setWheres(["kode" => $kode], true)->getDetail();
                     if ($checkStt && $checkStt->status == "done") {
                         throw new \Exception("MO dalam status 'Done'", 500);
                     }
@@ -207,8 +209,8 @@ class Productionplanning extends MY_Controller {
                         "mc_id" => $mc
                     ];
                     $model->setWheres(["kode" => $kode], true)->update($upp);
-                    
-                    $this->_module->gen_history_deptid('manufacturing', $kode, "edit", logArrayToString("; ", array_merge(["update"=>"product planning"],$upp)), $username,$checkStt->dept_id);
+
+                    $this->_module->gen_history_deptid('manufacturing', $kode, "edit", logArrayToString("; ", array_merge(["update" => "product planning"], $upp)), $username, $checkStt->dept_id);
                 } else {
                     $model->update([
                         "total_minute" => $minute,
@@ -217,9 +219,8 @@ class Productionplanning extends MY_Controller {
                         "mc" => $mc
                     ]);
                 }
-                
             }
-             
+
             if (!$this->_module->finishTransaction()) {
                 throw new \Exception('Gagal Menyimpan Data', 500);
             }
@@ -238,7 +239,7 @@ class Productionplanning extends MY_Controller {
 
     public function save_plan() {
         try {
-             $username = $this->session->userdata('username');
+            $username = $this->session->userdata('username');
             $kode = $this->input->post("kode");
             $mc = $this->input->post("mcid");
             $start = $this->input->post("start");
@@ -287,8 +288,8 @@ class Productionplanning extends MY_Controller {
                 }
                 $model->saveBatch($insert);
                 $model->setTables("mrp_production")->updateBatch($update, "kode");
-                $checkMrp = $model->setWheres(["kode"=>$kode[0]])->getDetail();
-                $this->_module->gen_history_deptid('manufacturing', $kode[0], "edit", logArrayToString("; ", array_merge(["add"=>"product planning"],$update[0])), $username,$checkMrp->dept_id);
+                $checkMrp = $model->setWheres(["kode" => $kode[0]])->getDetail();
+                $this->_module->gen_history_deptid('manufacturing', $kode[0], "edit", logArrayToString("; ", array_merge(["add" => "product planning"], $update[0])), $username, $checkMrp->dept_id);
             } else {
                 $model->setTables("product_planning")->save([
                     "kode" => $kode[0],
@@ -314,7 +315,21 @@ class Productionplanning extends MY_Controller {
         }
     }
 
-    //
+    public function get_stock() {
+        try {
+            $dep = $this->input->get("dept");
+            $lokasi = $this->input->get("lokasi");
+            $model = new $this->m_global;
+            $model->setTables("stock_quant")->setWheres(["lokasi_fisik" => $lokasi, "lokasi" => "{$dep}/Stock"])->setSelects(["kode_produk", "nama_produk", "qty", "uom"]);
+            $this->output->set_status_header(200)
+                    ->set_content_type('application/json', 'utf-8')
+                    ->set_output(json_encode(array('data' => $model->getDetail())));
+        } catch (Exception $ex) {
+            $this->output->set_status_header(500)
+                    ->set_content_type('application/json', 'utf-8')
+                    ->set_output(json_encode(array('message' => $ex->getMessage(), 'icon' => 'fa fa-warning', 'type' => 'danger')));
+        }
+    }
 
     protected function _getItems() {
         try {
@@ -435,8 +450,6 @@ class Productionplanning extends MY_Controller {
             $this->output->set_status_header($ex->getCode() ?? 500)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('message' => $ex->getMessage(), 'icon' => 'fa fa-warning', 'type' => 'danger')));
-        } finally {
-            ini_set("pcre.backtrack_limit", "1000000");
         }
     }
 
@@ -471,7 +484,7 @@ class Productionplanning extends MY_Controller {
 //            if ($this->form_validation->run() == FALSE) {
 //                throw new \Exception(array_values($this->form_validation->error_array())[0], 500);
 //            }
-            $mc = $this->input->post("mc");
+            $mc = $this->input->post("frm-mc");
             $bng = $this->input->post("frm-bng");
             $tm = $this->input->post("frm-time");
             $qty = $this->input->post("frm-qty");
@@ -487,11 +500,13 @@ class Productionplanning extends MY_Controller {
             }
 
             foreach ($mc as $key => $value) {
+                $tgl = explode(" - ", $tm[$key]);
                 $update[] = [
                     "benang" => $bng[$key],
-                    "time" => $tm[$key],
+                    "time" => $tgl[0],
                     "qty" => $qty[$key],
-                    "mc_id" => $value
+                    "mc_id" => $value,
+                    "estimasi" => $tgl[1]
                 ];
                 if (isset($checksKode[$value])) {
                     continue;
@@ -500,9 +515,10 @@ class Productionplanning extends MY_Controller {
                     continue;
                 $insert[] = [
                     "benang" => $bng[$key],
-                    "time" => $tm[$key],
+                    "time" => $tgl[0],
                     "qty" => $qty[$key],
-                    "mc_id" => $value
+                    "mc_id" => $value,
+                    "estimasi" => $tgl[1]
                 ];
             }
             if (count($insert) > 0)
@@ -510,12 +526,39 @@ class Productionplanning extends MY_Controller {
             $model->setTables("product_planning_mesin")->updateBatch($update, "mc_id");
             $this->output->set_status_header(200)
                     ->set_content_type('application/json', 'utf-8')
-                    ->set_output(json_encode(array('message' => 'success', 'icon' => 'fa fa-success', 'type' => 'success')));
+                    ->set_output(json_encode(array('message' => 'success', 'icon' => 'fa fa-success', 'type' => 'success', "start" => $tgl[0] ?? '', "end" => $tgl[1] ?? '', "mc" => $mc[0])));
         } catch (Exception $ex) {
             log_message('error', $ex->getMessage());
             $this->output->set_status_header($ex->getCode() ?? 500)
                     ->set_content_type('application/json', 'utf-8')
                     ->set_output(json_encode(array('message' => $ex->getMessage(), 'icon' => 'fa fa-warning', 'type' => 'danger')));
+        }
+    }
+
+    public function print_pdf_grup_cons() {
+        try {
+            $data = $this->input->post("data");
+            $url = "dist/storages/print/ppic";
+            if (!is_dir(FCPATH . $url)) {
+                mkdir(FCPATH . $url, 0775, TRUE);
+            }
+            ini_set("pcre.backtrack_limit", "50000000");
+            $html = $this->load->view('print/ppic/v_production_plan_grup_cons_print', (array)$data, true);
+            $mpdf = new Mpdf(['tempDir' => FCPATH . '/tmp']);
+            $filename = "Product Plan group_const " . date("i-s") . ".pdf";
+            $mpdf->WriteHTML($html);
+            $pathFile = "{$url}/{$filename}";
+            $mpdf->Output(FCPATH . $pathFile, "F");
+            $this->output->set_status_header(200)
+                    ->set_content_type('application/json', 'utf-8')
+                    ->set_output(json_encode(array("url" => base_url($pathFile))));
+        } catch (Exception $ex) {
+            log_message('error', $ex->getMessage());
+            $this->output->set_status_header($ex->getCode() ?? 500)
+                    ->set_content_type('application/json', 'utf-8')
+                    ->set_output(json_encode(array('message' => $ex->getMessage(), 'icon' => 'fa fa-warning', 'type' => 'danger')));
+        } finally {
+            ini_set("pcre.backtrack_limit", "1000000");
         }
     }
 }
