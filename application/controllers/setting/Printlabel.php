@@ -83,11 +83,37 @@ class Printlabel extends MY_Controller {
     }
 
 
+    public function print_nomor_rompi()
+    {
+        $this->load->library('Pdf'); // load library pdf
+        $pdf = new PDF_Code128('L', 'mm', array(90, 60));
+
+        $pdf->SetMargins(0, 0, 0, 0);
+        $pdf->SetAutoPageBreak(FALSE);
+
+        // Perulangan dari angka 1 sampai 500
+        for ($i = 1; $i <= 500; $i++) {
+            
+            // Format 3 digit: '001' - '500'
+            $nomor = str_pad($i, 3, '0', STR_PAD_LEFT);
+
+            $pdf->AddPage();
+            $pdf->SetTextColor(0, 0, 0); 
+
+            // --- ANGKA LANGSUNG DI TENGAH ---
+            $pdf->SetFont('Arial', 'B', 130); // Ukuran font diperbesar agar jelas
+            $pdf->SetXY(0, 20);              // Posisi vertikal diturunkan ke tengah kertas (tinggi 60mm)
+            $pdf->Cell(90, 20, $nomor, 0, 1, 'C', FALSE);
+        }
+
+        $pdf->Output();
+    }
+
+
 
     public function print()
     {
 
-      {
         // $pdf=new PDF_Code128('l','mm',array(59.944,89.916));
 
         $this->load->library('Pdf'); //load library pdf
@@ -159,8 +185,6 @@ class Printlabel extends MY_Controller {
         }
 
         $pdf->Output();
-    }
-
     }
     
 }
