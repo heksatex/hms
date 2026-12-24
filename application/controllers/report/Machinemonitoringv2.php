@@ -88,6 +88,10 @@ class Machinemonitoringv2 extends MY_Controller {
             'jumlah' => 0
         ]
     ];
+    protected $dept_lokasi =[
+        "TRD"=>"Tricot 1",
+        "TRB"=>"Tricot 2"
+    ];
 
 
 //($value->state == 0) ? '#198754' : '#dc3545'
@@ -159,6 +163,7 @@ GROUP BY devid;
         $data["lokasi"] = $_GET["lokasi"] ?? "";
         $data["dept"] = $dept;
         $data["dept_nm"] = "";
+        $data["dept_lokasi"] = $this->dept_lokasi;
         $data["class"] = $this->uri->segment(1);
         $ip = $_SERVER['REMOTE_ADDR']; // Mengambil IP pengunjung
 
@@ -309,12 +314,14 @@ GROUP BY devid;
 
     public function detail($dept = "WRD") {
         $model = new $this->m_global;
+        $data["lokasi"] = $_GET["lokasi"] ?? "";
         $dt = $this->input->get("date") ?? date("d M");
         $data["msn"] = $this->input->get("mesin") ?? "";
         $data["warnaStatus"] = json_encode($this->warnaStatus);
         $dateObj = DateTime::createFromFormat("d M Y", "{$dt} " . date("Y"));
         $data["date"] = $dateObj->format("Y-m-d");
         $data["dept"] = $dept;
+        $data["dept_lokasi"] = $this->dept_lokasi;
         $data["mesin"] = $model->setTables("mesin mst")->setWheres(["devid_esp >" => 0, "dept_id" => $dept])->getData();
         $data["departmen"] = $model->setTables("departemen")->setWheres(["kode" => $dept])->getDetail();
         $this->load->view('report/v_machine_monitoring_v2_2_detail', $data);

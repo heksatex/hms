@@ -21,6 +21,11 @@ use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 class Analisadowntime extends MY_Controller {
 
     //put your code here
+     protected $dept_lokasi =[
+        "TRD"=>"Tricot 1",
+        "TRB"=>"Tricot 2"
+    ];
+     
     public function __construct() {
         parent:: __construct();
         $this->is_loggedin();
@@ -33,6 +38,7 @@ class Analisadowntime extends MY_Controller {
         $data["lokasi"] = $_GET["lokasi"] ?? "";
         $data['id_dept'] = $id_depth;
         $data['dept'] = $depth;
+        $data["dept_lokasi"] = $this->dept_lokasi;
         $model->setTables("mesin")->setWheres(["dept_id" => $depth, 'devid_esp > ' => 0])->setSelects(["nama_mesin", "devid_esp"]);
         if($data["lokasi"]!=="") {
             $model->setWheres(["dept_lokasi" => $data["lokasi"]]);
