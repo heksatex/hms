@@ -676,7 +676,7 @@
                 <span id="counterRefresh">1500</span>
             </a>
             <div class="live-bar d-flex justify-content-between align-items-center">
-                <div class="brand text-uppercase"><?= $departmen->nama ?? "" ?> - MACHINE MONITORING</div>
+                <div class="brand text-uppercase"><?= $dept_lokasi[$lokasi] ?? $departmen->nama ?> - MACHINE MONITORING</div>
                 <div class="timestamp" id="realtime-clock">LOADING...</div>
             </div>
             <div class="swiper mySwiper">

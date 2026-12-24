@@ -44,7 +44,7 @@
                 <section class="content">
                     <div class="box">
                         <div class="box-header with-border">
-                            <h3 class="box-title">Report Kinerja Mesin</h3>
+                            <h3 class="box-title">Report Kinerja Mesin <?= $dept_lokasi[$lokasi] ?? "Tricot" ?></h3>
                         </div>
                         <div class="box-body">
                             <form class="form-horizontal" method="POST" name="form-rd" id="form-rd" action="<?= base_url('report/kinerja/export') ?>">
