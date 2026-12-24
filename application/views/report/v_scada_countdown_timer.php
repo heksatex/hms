@@ -424,7 +424,6 @@
                                 if (refresh) {
                                     refSec = 0;
                                     refresh = false;
-//                    getData();
                                     initTableDOM();
                                 }
                                 if (refSec > 300)
