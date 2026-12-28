@@ -1758,14 +1758,27 @@
 
                 }
                 var data = JSON.parse(event.data);
-                if (data["version"] != undefined && data["version"] == 2) {
-                    updateContents(data["data"]);
+                switch(true) {
+                    case (data["version"] != undefined && data["version"] == 2) : 
+                       updateContents(data["data"]);
                     if (loop === 100) {
                         if (daysTimeline === 0 && zoomsTimeline === false)
                             await drawTimeline();
                         await persenToday();
                     }
+                    break;
+                case data["type"] === "refresh" : 
+                    window.location.reload();
+                    break;
                 }
+//                if (data["version"] != undefined && data["version"] == 2) {
+//                    updateContents(data["data"]);
+//                    if (loop === 100) {
+//                        if (daysTimeline === 0 && zoomsTimeline === false)
+//                            await drawTimeline();
+//                        await persenToday();
+//                    }
+//                }
 
             };
             var daysTimeline = 0;
