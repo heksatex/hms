@@ -88,11 +88,17 @@ class Machinemonitoringv2 extends MY_Controller {
             'jumlah' => 0
         ]
     ];
-    protected $dept_lokasi =[
-        "TRD"=>"Tricot 1",
-        "TRB"=>"Tricot 2"
+    protected $dept_lokasi = [
+        "TRD" => "Tricot 1",
+        "TRB" => "Tricot 2"
     ];
-
+    
+    protected $lokasyByWS = [
+        "TRD"=>7771,
+        "TRB"=>7772,
+        "WRD"=>7773,
+        "default"=>8889
+    ];
 
 //($value->state == 0) ? '#198754' : '#dc3545'
     public function __construct() {
@@ -100,7 +106,7 @@ class Machinemonitoringv2 extends MY_Controller {
         $this->load->model("_module"); //load modul global
         $this->load->model("m_global");
         $this->load->driver('cache', array('adapter' => 'file'));
-
+        $this->load->library("pushws");
         $this->status["1"]["warna"] = $this->warnaStatus[0];
         $this->status["2"]["warna"] = $this->warnaStatus[1];
         $this->status["3"]["warna"] = $this->warnaStatus[2];
@@ -302,13 +308,13 @@ GROUP BY devid;
 
         $data["dataListStatus"] = $dataListStatus;
         $data["heighContainer"] = $this->heigtContainerTL[$dept];
-        
+
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            $data["ip_socket"] = "http://157.20.244.218:".getPortWS($dept,$data["lokasi"]);
+            $data["ip_socket"] = "http://157.20.244.218:" . getPortWS($dept, $data["lokasi"]);
         } else {
-            $data["ip_socket"] = "ws://10.10.0.17:".getPortWS($dept,$data["lokasi"]);
+            $data["ip_socket"] = "ws://10.10.0.17:" . getPortWS($dept, $data["lokasi"]);
         }
-        
+
         $this->load->view('report/v_machine_monitoring_v2_2', $data);
     }
 
@@ -630,5 +636,19 @@ GROUP BY devid;
         }
 
         return false;
+    }
+
+    public function request_refresh() {
+        try {
+            $ip = $this->input->get("ip") ?? "10.10.0.17";
+            $lok = $this->input->get("lokasi") ?? "default";
+            $port = $this->lokasyByWS[$lok];
+            $ws = new pushws($ip, $port);
+            $pesan = json_encode(["type" => "refresh"]);
+            $ws->setPesan($pesan);
+            $ws->send();
+        } catch (Exception $ex) {
+            
+        }
     }
 }
